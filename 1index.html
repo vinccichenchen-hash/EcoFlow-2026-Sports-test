@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 运动嘉年华 — 为中心而战</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC',sans-serif;background:#0B0F1F;color:#fff}
+.glass{background:rgba(255,255,255,0.03);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.08)}
+.glass-hover:hover{background:rgba(255,255,255,0.06)}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.live-dot{animation:pulse-glow 2s infinite}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:3px}
+.team-card{cursor:pointer;transition:all .3s}
+.team-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.15)}
+.vote-btn:disabled{opacity:.4;cursor:not-allowed}
+.map-cell{transition:all .15s}
+.map-cell:hover{transform:scale(1.3);z-index:10;position:relative}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- 登录 -->
+<div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md">
+  <div class="w-full max-w-md rounded-3xl border border-white/10 bg-[#131B36] p-8 shadow-2xl m-4">
+    <div class="mb-8 text-center">
+      <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 text-3xl shadow-lg">🏆</div>
+      <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">2026 运动嘉年华</h2>
+      <p class="mt-2 text-lg font-bold text-white/80">「为中心而战」</p>
+      <p class="mt-1 text-xs text-white/40">选择部门，自动加入对应中心战队</p>
+    </div>
+    <div class="space-y-3">
+      <button onclick="login('研发中心')" class="group flex w-full items-center gap-4 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 transition-all hover:bg-blue-500/10 hover:border-blue-500/40">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400 text-xl">💻</div>
+        <div class="text-left"><div class="font-bold text-lg">研发中心</div><div class="text-xs text-white/40">1000+人 · 深圳/苏州/西安</div></div>
+        <div class="ml-auto opacity-0 group-hover:opacity-100 transition text-blue-400"><i class="fas fa-arrow-right"></i></div>
+      </button>
+      <button onclick="login('营销服中心')" class="group flex w-full items-center gap-4 rounded-xl border border-purple-500/20 bg-purple-500/5 p-4 transition-all hover:bg-purple-500/10 hover:border-purple-500/40">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-500/20 text-purple-400 text-xl">📢</div>
+        <div class="text-left"><div class="font-bold text-lg">营销服中心</div><div class="text-xs text-white/40">约800人</div></div>
+        <div class="ml-auto opacity-0 group-hover:opacity-100 transition text-purple-400"><i class="fas fa-arrow-right"></i></div>
+      </button>
+      <button onclick="login('采购+供应链')" class="group flex w-full items-center gap-4 rounded-xl border border-orange-500/20 bg-orange-500/5 p-4 transition-all hover:bg-orange-500/10 hover:border-orange-500/40">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/20 text-orange-400 text-xl">📦</div>
+        <div class="text-left"><div class="font-bold text-lg">采购+供应链</div><div class="text-xs text-white/40">约300+人</div></div>
+        <div class="ml-auto opacity-0 group-hover:opacity-100 transition text-orange-400"><i class="fas fa-arrow-right"></i></div>
+      </button>
+      <button onclick="login('职能综合')" class="group flex w-full items-center gap-4 rounded-xl border border-green-500/20 bg-green-500/5 p-4 transition-all hover:bg-green-500/10 hover:border-green-500/40">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-green-500/20 text-green-400 text-xl">⚙️</div>
+        <div class="text-left"><div class="font-bold text-lg">职能综合</div><div class="text-xs text-white/40">约300+人</div></div>
+        <div class="ml-auto opacity-0 group-hover:opacity-100 transition text-green-400"><i class="fas fa-arrow-right"></i></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 导航 -->
+<nav class="sticky top-0 z-40 border-b border-white/5 bg-[#0B0F1F]/90 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 text-lg font-bold shadow-lg">🏆</div>
+      <div>
+        <h1 class="text-base font-bold leading-tight">2026 运动嘉年华</h1>
+        <div class="flex items-center gap-2 text-xs text-white/40">
+          <span id="userCenterBadge" class="rounded-full bg-white/5 px-2 py-0.5 text-white/60 border border-white/10">未登录</span>
+          <span>·</span><span>Q3赛季</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1">
+      <button onclick="navTo('home')" id="nav-home" class="nav-btn rounded-lg px-4 py-2 text-sm font-medium transition-all bg-white/10 text-white">首页</button>
+      <button onclick="navTo('basketball')" id="nav-basketball" class="nav-btn rounded-lg px-4 py-2 text-sm font-medium transition-all text-white/50 hover:bg-white/5 hover:text-white">篮球</button>
+      <button onclick="navTo('badminton')" id="nav-badminton" class="nav-btn rounded-lg px-4 py-2 text-sm font-medium transition-all text-white/50 hover:bg-white/5 hover:text-white">羽毛球</button>
+      <button onclick="navTo('cheer')" id="nav-cheer" class="nav-btn rounded-lg px-4 py-2 text-sm font-medium transition-all text-white/50 hover:bg-white/5 hover:text-white">啦啦队</button>
+      <button onclick="navTo('checkin')" id="nav-checkin" class="nav-btn rounded-lg px-4 py-2 text-sm font-medium transition-all text-white/50 hover:bg-white/5 hover:text-white">运动打卡</button>
+      <button onclick="navTo('leaderboard')" id="nav-leaderboard" class="nav-btn rounded-lg px-4 py-2 text-sm font-medium transition-all text-white/50 hover:bg-white/5 hover:text-white">积分榜</button>
+    </div>
+    <button onclick="logout()" class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white/40 hover:bg-white/5 hover:text-white/70 transition">切换账号</button>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-4 py-6 pb-20">
+
+<!-- ==================== 首页 ==================== -->
+<div id="page-home" class="page-section space-y-6">
+  <!-- Banner -->
+  <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#131B36]">
+    <div id="bannerSlides" class="flex transition-transform duration-700 ease-out">
+      <div class="min-w-full relative h-72">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-900/60 via-indigo-900/60 to-purple-900/60"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="text-center px-4">
+            <div class="mb-3 text-6xl">🏀</div>
+            <h2 class="text-3xl font-bold mb-1">篮球总决赛</h2>
+            <p class="text-white/60">研发中心 vs 营销服中心 · 9月28日 19:00</p>
+            <button class="mt-4 rounded-full bg-blue-500 px-6 py-2 font-semibold hover:bg-blue-400 transition">观看直播</button>
+          </div>
+        </div>
+      </div>
+      <div class="min-w-full relative h-72">
+        <div class="absolute inset-0 bg-gradient-to-r from-purple-900/60 via-pink-900/60 to-rose-900/60"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="text-center px-4">
+            <div class="mb-3 text-6xl">🏸</div>
+            <h2 class="text-3xl font-bold mb-1">羽毛球公开赛</h2>
+            <p class="text-white/60">四大中心混战 · 积分争夺中</p>
+            <button class="mt-4 rounded-full bg-purple-500 px-6 py-2 font-semibold hover:bg-purple-400 transition">查看赛程</button>
+          </div>
+        </div>
+      </div>
+      <div class="min-w-full relative h-72">
+        <div class="absolute inset-0 bg-gradient-to-r from-orange-900/60 via-amber-900/60 to-red-900/60"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="text-center px-4">
+            <div class="mb-3 text-6xl">💪</div>
+            <h2 class="text-3xl font-bold mb-1">100种运动打卡</h2>
+            <p class="text-white/60">解锁运动地图 · 赢取积分勋章</p>
+            <button class="mt-4 rounded-full bg-orange-500 px-6 py-2 font-semibold hover:bg-orange-400 transition">立即打卡</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+      <button onclick="setBanner(0)" class="banner-dot h-2 rounded-full bg-white transition-all" style="width:28px"></button>
+      <button onclick="setBanner(1)" class="banner-dot h-2 w-2 rounded-full bg-white/30 transition-all"></button>
+      <button onclick="setBanner(2)" class="banner-dot h-2 w-2 rounded-full bg-white/30 transition-all"></button>
+    </div>
+  </div>
+
+  <!-- 直播+精彩瞬间 -->
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="glass rounded-2xl p-6">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="flex items-center gap-2 text-lg font-bold"><span class="live-dot inline-block h-2.5 w-2.5 rounded-full bg-red-500"></span> 赛事直播</h3>
+        <span class="rounded-full bg-red-500/15 px-3 py-1 text-xs font-bold text-red-400 border border-red-500/20">LIVE</span>
+      </div>
+      <div class="aspect-video rounded-xl bg-black/40 flex items-center justify-center border border-white/5 relative overflow-hidden group cursor-pointer">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
+        <div class="text-center relative z-10">
+          <div class="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-2 group-hover:bg-white/20 transition">
+            <i class="fas fa-play text-xl text-white/80 ml-1"></i>
+          </div>
+          <p class="text-white/60 text-sm">篮球半决赛：研发中心 vs 采购+供应链</p>
+          <p class="text-white/30 text-xs mt-1">9月20日 19:00</p>
+        </div>
+        <div class="absolute top-3 left-3 flex items-center gap-2 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-bold">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-white"></span>LIVE
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-3 gap-3">
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs text-blue-400 font-semibold">研发中心</div>
+          <div class="text-2xl font-bold">68</div>
+        </div>
+        <div class="flex items-center justify-center text-white/20 text-lg font-bold">VS</div>
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs text-orange-400 font-semibold">采购+供应链</div>
+          <div class="text-2xl font-bold">64</div>
+        </div>
+      </div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="flex items-center gap-2 text-lg font-bold"><i class="fas fa-bolt text-yellow-400"></i> 精彩瞬间</h3>
+        <button class="text-xs text-blue-400 hover:text-blue-300 transition">查看全部 <i class="fas fa-chevron-right text-[10px]"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="group relative aspect-square overflow-hidden rounded-xl bg-white/5 cursor-pointer video-card border border-white/5 hover:border-white/10 transition">
+          <div class="absolute inset-0 flex items-center justify-center text-4xl">🏀</div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-3">
+            <p class="text-xs font-semibold">三分绝杀！</p>
+            <p class="text-[10px] text-white/50">研发中心 · 李明</p>
+          </div>
+          <div class="absolute top-2 right-2 bg-black/50 rounded-full px-2 py-0.5 text-[10px]">10s</div>
+        </div>
+        <div class="group relative aspect-square overflow-hidden rounded-xl bg-white/5 cursor-pointer video-card border border-white/5 hover:border-white/10 transition">
+          <div class="absolute inset-0 flex items-center justify-center text-4xl">🏸</div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-3">
+            <p class="text-xs font-semibold">扣杀得分</p>
+            <p class="text-[10px] text-white/50">营销服中心 · 王芳</p>
+          </div>
+          <div class="absolute top-2 right-2 bg-black/50 rounded-full px-2 py-0.5 text-[10px]">10s</div>
+        </div>
+        <div class="group relative aspect-square overflow-hidden rounded-xl bg-white/5 cursor-pointer video-card border border-white/5 hover:border-white/10 transition">
+          <div class="absolute inset-0 flex items-center justify-center text-4xl">💃</div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-3">
+            <p class="text-xs font-semibold">啦啦队热舞</p>
+            <p class="text-[10px] text-white/50">职能综合 · 啦啦队</p>
+          </div>
+          <div class="absolute top-2 right-2 bg-black/50 rounded-full px-2 py-0.5 text-[10px]">10s</div>
+        </div>
+        <div class="group relative aspect-square overflow-hidden rounded-xl bg-white/5 cursor-pointer video-card border border-white/5 hover:border-white/10 transition">
+          <div class="absolute inset-0 flex items-center justify-center text-4xl">🏃</div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-3">
+            <p class="text-xs font-semibold">晨跑打卡</p>
+            <p class="text-[10px] text-white/50">采购+供应链 · 张强</p>
+          </div>
+          <div class="absolute top-2 right-2 bg-black/50 rounded-full px-2 py-0.5 text-[10px]">10s</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 实时积分榜 -->
+  <div class="glass rounded-2xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold"><i class="fas fa-trophy text-yellow-400 mr-2"></i>实时积分榜</h3>
+      <button onclick="navTo('leaderboard')" class="text-xs text-blue-400 hover:text-blue-300 transition">查看完整榜单 <i class="fas fa-chevron-right text-[10px]"></i></button>
+    </div>
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-4" id="homeLeaderboard"></div>
+  </div>
+
+  <!-- 赛程日历 -->
+  <div class="glass rounded-2xl p-6">
+    <h3 class="mb-4 text-lg font-bold"><i class="fas fa-calendar-alt text-blue-400 mr-2"></i>近期赛事</h3>
+    <div class="space-y-3" id="homeSchedule"></div>
+  </div>
+</div>
+
+<!-- ==================== 篮球页面 ==================== -->
+<div id="page-basketball" class="page-section hidden space-y-6">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <h2 class="text-2xl font-bold"><i class="fas fa-basketball-ball text-orange-400 mr-2"></i>篮球赛事</h2>
+    <div class="flex gap-1 bg-white/5 rounded-xl p-1">
+      <button onclick="showBasketballTab('teams')" id="bb-tab-teams" class="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition">球队信息</button>
+      <button onclick="showBasketballTab('schedule')" id="bb-tab-schedule" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">赛程日历</button>
+      <button onclick="showBasketballTab('review')" id="bb-tab-review" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">赛事回顾</button>
+      <button onclick="showBasketballTab('vote')" id="bb-tab-vote" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">人气投票</button>
+    </div>
+  </div>
+
+  <div id="bb-content-teams" class="bb-content space-y-6">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4" id="basketballTeams"></div>
+  </div>
+  <div id="bb-content-schedule" class="bb-content hidden space-y-4">
+    <div class="glass rounded-2xl p-6">
+      <div class="flex items-center gap-3 mb-6 overflow-x-auto pb-2">
+        <span class="text-sm text-white/40 whitespace-nowrap">筛选：</span>
+        <button onclick="filterBbSchedule('all')" class="schedule-filter rounded-full bg-blue-500/20 text-blue-400 px-4 py-1.5 text-xs font-medium border border-blue-500/30">全部</button>
+        <button onclick="filterBbSchedule('group')" class="schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">小组赛</button>
+        <button onclick="filterBbSchedule('quarter')" class="schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">1/4决赛</button>
+        <button onclick="filterBbSchedule('semi')" class="schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">半决赛</button>
+        <button onclick="filterBbSchedule('final')" class="schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">总决赛</button>
+      </div>
+      <div class="space-y-4" id="basketballSchedule"></div>
+    </div>
+  </div>
+  <div id="bb-content-review" class="bb-content hidden space-y-6">
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold mb-4"><i class="fas fa-bolt text-yellow-400 mr-2"></i>精彩瞬间</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="bbShortVideos"></div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold mb-4"><i class="fas fa-film text-purple-400 mr-2"></i>赛事回放</h3>
+      <div class="space-y-4" id="bbFullVideos"></div>
+    </div>
+  </div>
+  <div id="bb-content-vote" class="bb-content hidden space-y-6">
+    <div class="flex gap-2 mb-2">
+      <button onclick="showBbVoteTab('team')" id="bb-vote-tab-team" class="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition">球队投票</button>
+      <button onclick="showBbVoteTab('player')" id="bb-vote-tab-player" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">球员投票</button>
+    </div>
+    <div id="bb-vote-team" class="bb-vote-content">
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold"><i class="fas fa-users text-blue-400 mr-2"></i>球队人气排行榜</h3>
+          <span class="text-xs text-white/40">每人限投1票，可更改</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" id="bbTeamVote"></div>
+      </div>
+    </div>
+    <div id="bb-vote-player" class="bb-vote-content hidden">
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold"><i class="fas fa-star text-yellow-400 mr-2"></i>人气球员排行榜</h3>
+          <span class="text-xs text-white/40">每人限投1票，可更改</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" id="basketballPlayers"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 羽毛球页面 ==================== -->
+<div id="page-badminton" class="page-section hidden space-y-6">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <h2 class="text-2xl font-bold"><i class="fas fa-feather-alt text-purple-400 mr-2"></i>羽毛球赛事</h2>
+    <div class="flex gap-1 bg-white/5 rounded-xl p-1">
+      <button onclick="showBadmintonTab('teams')" id="bm-tab-teams" class="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition">球队信息</button>
+      <button onclick="showBadmintonTab('schedule')" id="bm-tab-schedule" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">赛程日历</button>
+      <button onclick="showBadmintonTab('review')" id="bm-tab-review" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">赛事回顾</button>
+      <button onclick="showBadmintonTab('vote')" id="bm-tab-vote" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">人气投票</button>
+    </div>
+  </div>
+  <div id="bm-content-teams" class="bm-content space-y-6">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4" id="badmintonTeams"></div>
+  </div>
+  <div id="bm-content-schedule" class="bm-content hidden space-y-4">
+    <div class="glass rounded-2xl p-6">
+      <div class="flex items-center gap-3 mb-6 overflow-x-auto pb-2">
+        <span class="text-sm text-white/40 whitespace-nowrap">筛选：</span>
+        <button onclick="filterBmSchedule('all')" class="bm-schedule-filter rounded-full bg-purple-500/20 text-purple-400 px-4 py-1.5 text-xs font-medium border border-purple-500/30">全部</button>
+        <button onclick="filterBmSchedule('group')" class="bm-schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">小组赛</button>
+        <button onclick="filterBmSchedule('quarter')" class="bm-schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">淘汰赛</button>
+        <button onclick="filterBmSchedule('semi')" class="bm-schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">半决赛</button>
+        <button onclick="filterBmSchedule('final')" class="bm-schedule-filter rounded-full bg-white/5 text-white/50 px-4 py-1.5 text-xs font-medium border border-white/10 hover:bg-white/10">总决赛</button>
+      </div>
+      <div class="space-y-4" id="badmintonSchedule"></div>
+    </div>
+  </div>
+  <div id="bm-content-review" class="bm-content hidden space-y-6">
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold mb-4"><i class="fas fa-bolt text-yellow-400 mr-2"></i>精彩瞬间</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="bmShortVideos"></div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold mb-4"><i class="fas fa-film text-purple-400 mr-2"></i>赛事回放</h3>
+      <div class="space-y-4" id="bmFullVideos"></div>
+    </div>
+  </div>
+  <div id="bm-content-vote" class="bm-content hidden space-y-6">
+    <div class="flex gap-2 mb-2">
+      <button onclick="showBmVoteTab('team')" id="bm-vote-tab-team" class="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition">球队投票</button>
+      <button onclick="showBmVoteTab('player')" id="bm-vote-tab-player" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">球员投票</button>
+    </div>
+    <div id="bm-vote-team" class="bm-vote-content">
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold"><i class="fas fa-users text-purple-400 mr-2"></i>球队人气排行榜</h3>
+          <span class="text-xs text-white/40">每人限投1票，可更改</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" id="bmTeamVote"></div>
+      </div>
+    </div>
+    <div id="bm-vote-player" class="bm-vote-content hidden">
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold"><i class="fas fa-star text-yellow-400 mr-2"></i>人气球员排行榜</h3>
+          <span class="text-xs text-white/40">每人限投1票，可更改</span>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" id="badmintonPlayers"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 啦啦队页面 ==================== -->
+<div id="page-cheer" class="page-section hidden space-y-6">
+  <div class="flex items-center justify-between">
+    <h2 class="text-2xl font-bold"><i class="fas fa-fire text-pink-400 mr-2"></i>啦啦队助威</h2>
+    <span id="cheerCenterBadge" class="rounded-full bg-pink-500/15 px-4 py-1.5 text-sm font-bold text-pink-400 border border-pink-500/20"></span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- 左侧：线上投票 -->
+    <div class="glass rounded-2xl p-6 border border-pink-500/10">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="h-10 w-10 rounded-xl bg-pink-500/20 flex items-center justify-center text-pink-400"><i class="fas fa-heart text-lg"></i></div>
+        <div>
+          <h3 class="font-bold">线上点赞投票</h3>
+          <p class="text-xs text-white/40">为战队点赞，每人仅限1次</p>
+        </div>
+      </div>
+      <div class="text-center py-6">
+        <div id="cheerOnlineStatus" class="text-5xl mb-3">💗</div>
+        <p id="cheerOnlineText" class="text-sm text-white/60 mb-4">点击为「<span id="cheerOnlineCenter"></span>」点赞</p>
+        <button onclick="cheerVote('online')" id="cheerOnlineBtn" class="w-full rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 py-3 font-bold hover:opacity-90 transition shadow-lg shadow-pink-500/20">
+          <i class="fas fa-heart mr-2"></i>点赞助威
+        </button>
+      </div>
+      <div class="mt-4 p-3 rounded-lg bg-white/5 border border-white/5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-white/40">当前战队积分</span>
+          <span id="cheerOnlineScore" class="font-bold text-pink-400">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中间：线下打卡 -->
+    <div class="glass rounded-2xl p-6 border border-purple-500/10">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="h-10 w-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400"><i class="fas fa-qrcode text-lg"></i></div>
+        <div>
+          <h3 class="font-bold">线下到场扫码</h3>
+          <p class="text-xs text-white/40">每场赛事限打卡1次</p>
+        </div>
+      </div>
+      <div class="space-y-3" id="cheerOfflineList"></div>
+    </div>
+
+    <!-- 右侧：排行榜 -->
+    <div class="glass rounded-2xl p-6 border border-white/5">
+      <h3 class="font-bold mb-4"><i class="fas fa-crown text-yellow-400 mr-2"></i>线下打卡助威榜</h3>
+      <div class="space-y-3" id="cheerLeaderboard"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 运动打卡页面 ==================== -->
+<div id="page-checkin" class="page-section hidden space-y-6">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <h2 class="text-2xl font-bold"><i class="fas fa-dumbbell text-orange-400 mr-2"></i>100种运动打卡</h2>
+    <div class="flex items-center gap-4">
+      <span id="checkinCenterBadge" class="rounded-full bg-orange-500/15 px-4 py-1.5 text-sm font-bold text-orange-400 border border-orange-500/20"></span>
+      <div class="text-right">
+        <div class="text-xs text-white/40">我的打卡</div>
+        <div class="text-2xl font-bold text-orange-400"><span id="myCheckinCount">0</span><span class="text-white/30 text-lg">/100</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass rounded-2xl p-6">
+    <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+      <h3 class="font-bold"><i class="fas fa-map-marked-alt text-orange-400 mr-2"></i>运动打卡地图</h3>
+      <div class="flex items-center gap-4 text-xs">
+        <div class="flex items-center gap-2"><div class="h-3 w-3 rounded bg-white/5 border border-white/10"></div>未打卡</div>
+        <div class="flex items-center gap-2"><div class="h-3 w-3 rounded bg-green-500 flex items-center justify-center text-[6px] text-white font-bold">✓</div>已完成</div>
+      </div>
+    </div>
+    <div id="checkinMap" class="grid gap-1" style="grid-template-columns: repeat(20, 1fr);"></div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="glass rounded-2xl p-6">
+      <h3 class="mb-4 font-bold"><i class="fas fa-chart-bar text-blue-400 mr-2"></i>中心打卡进度</h3>
+      <div class="space-y-4" id="centerCheckinProgress"></div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <h3 class="mb-4 font-bold"><i class="fas fa-medal text-yellow-400 mr-2"></i>打卡达人榜</h3>
+      <div class="space-y-3" id="checkinLeaderboard"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 积分榜页面 ==================== -->
+<div id="page-leaderboard" class="page-section hidden space-y-6">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <h2 class="text-2xl font-bold"><i class="fas fa-trophy text-yellow-400 mr-2"></i>积分排行榜</h2>
+    <div class="flex gap-1 bg-white/5 rounded-xl p-1">
+      <button onclick="showLeaderboardTab('total')" id="lb-tab-total" class="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition">总榜</button>
+      <button onclick="showLeaderboardTab('basketball')" id="lb-tab-basketball" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">篮球</button>
+      <button onclick="showLeaderboardTab('badminton')" id="lb-tab-badminton" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">羽毛球</button>
+      <button onclick="showLeaderboardTab('cheer')" id="lb-tab-cheer" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">啦啦队</button>
+      <button onclick="showLeaderboardTab('checkin')" id="lb-tab-checkin" class="rounded-lg px-4 py-2 text-sm font-medium text-white/50 hover:text-white transition">运动打卡</button>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-4" id="leaderboardContent"></div>
+    <div class="space-y-4">
+      <div class="glass rounded-2xl p-6">
+        <h3 class="font-bold mb-4">积分构成</h3>
+        <div class="space-y-4" id="scoreBreakdown"></div>
+      </div>
+      <div class="glass rounded-2xl p-6">
+        <h3 class="font-bold mb-4">赛事统计</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass rounded-xl p-3 text-center"><div class="text-2xl font-bold text-blue-400">8</div><div class="text-xs text-white/40">篮球队伍</div></div>
+          <div class="glass rounded-xl p-3 text-center"><div class="text-2xl font-bold text-purple-400">~20</div><div class="text-xs text-white/40">羽毛球队伍</div></div>
+          <div class="glass rounded-xl p-3 text-center"><div class="text-2xl font-bold text-pink-400">4</div><div class="text-xs text-white/40">啦啦队</div></div>
+          <div class="glass rounded-xl p-3 text-center"><div class="text-2xl font-bold text-orange-400">100</div><div class="text-xs text-white/40">运动项目</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 模态框 ==================== -->
+<!-- 球员/球队详情 -->
+<div id="teamDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md">
+  <div class="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#131B36] p-6 shadow-2xl m-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold" id="teamDetailTitle">球队详情</h3>
+      <button onclick="closeTeamDetailModal()" class="rounded-lg p-2 hover:bg-white/10 transition"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="teamDetailContent"></div>
+  </div>
+</div>
+
+<!-- 打卡详情 -->
+<div id="checkinDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md">
+  <div class="w-full max-w-md rounded-2xl border border-white/10 bg-[#131B36] p-6 shadow-2xl m-4">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-bold" id="checkinDetailTitle">打卡详情</h3>
+      <button onclick="closeCheckinDetailModal()" class="rounded-lg p-2 hover:bg-white/10 transition"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="checkinDetailContent"></div>
+  </div>
+</div>
+
+<!-- 视频模态框 -->
+<div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md">
+  <div class="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#131B36] shadow-2xl m-4 overflow-hidden">
+    <div class="aspect-video bg-black/50 flex items-center justify-center relative">
+      <div id="videoModalIcon" class="text-8xl"></div>
+      <div class="absolute inset-0 flex items-center justify-center">
+        <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center cursor-pointer hover:bg-white/30 transition backdrop-blur-sm">
+          <i class="fas fa-play text-2xl text-white ml-1"></i>
+        </div>
+      </div>
+      <button onclick="closeVideoModal()" class="absolute top-4 right-4 rounded-full bg-black/40 p-2 hover:bg-black/60 transition"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-6">
+      <h3 id="videoModalTitle" class="text-lg font-bold mb-1"></h3>
+      <p id="videoModalDesc" class="text-sm text-white/50 mb-4"></p>
+      <div class="flex items-center gap-4 mb-4 pb-4 border-b border-white/5">
+        <button onclick="toggleVideoLike()" id="videoLikeBtn" class="flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-sm hover:bg-white/10 transition">
+          <i class="far fa-heart" id="videoLikeIcon"></i> <span id="videoLikeCount">0</span>
+        </button>
+        <button class="flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-sm hover:bg-white/10 transition">
+          <i class="far fa-comment"></i> <span id="videoCommentCount">0</span>
+        </button>
+        <button class="flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-sm hover:bg-white/10 transition">
+          <i class="fas fa-share"></i> 分享
+        </button>
+      </div>
+      <div class="space-y-3 max-h-48 overflow-y-auto" id="videoComments"></div>
+      <div class="mt-4 flex gap-2">
+        <input type="text" id="commentInput" class="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white outline-none focus:border-blue-500 transition" placeholder="发表评论...">
+        <button onclick="addComment()" class="rounded-xl bg-blue-500 px-4 py-2 text-sm font-bold hover:bg-blue-400 transition">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ==================== 数据层 ====================
+const centers = ['研发中心', '营销服中心', '采购+供应链', '职能综合'];
+const centerColors = {
+  '研发中心': { bg:'bg-blue-500', text:'text-blue-400', border:'border-blue-500/30', light:'bg-blue-500/20', gradient:'from-blue-500 to-cyan-400', hex:'#3B82F6' },
+  '营销服中心': { bg:'bg-purple-500', text:'text-purple-400', border:'border-purple-500/30', light:'bg-purple-500/20', gradient:'from-purple-500 to-pink-400', hex:'#A855F7' },
+  '采购+供应链': { bg:'bg-orange-500', text:'text-orange-400', border:'border-orange-500/30', light:'bg-orange-500/20', gradient:'from-orange-500 to-amber-400', hex:'#F97316' },
+  '职能综合': { bg:'bg-green-500', text:'text-green-400', border:'border-green-500/30', light:'bg-green-500/20', gradient:'from-green-500 to-emerald-400', hex:'#22C55E' }
+};
+const centerIcons = { '研发中心':'💻', '营销服中心':'📢', '采购+供应链':'📦', '职能综合':'⚙️' };
+const centerPeople = { '研发中心':1000, '营销服中心':800, '采购+供应链':300, '职能综合':300 };
+
+let currentUser = null;
+let currentCenter = null;
+let bannerIndex = 0;
+
+// 投票状态：每人限投1票，可更改
+let myVotes = {
+  basketball: { playerId: null, teamId: null },
+  badminton: { playerId: null, teamId: null }
+};
+
+// 啦啦队投票状态
+let myCheerVotes = { online: false, offline: {} };
+
+// 篮球8支队伍
+const bbTeams = [
+  { id:'bb-rd1', center:'研发中心', name:'代码突击队', slogan:'BUG修不完，球场拿冠军！', logo:'⚡', jersey:'#3B82F6', members:[
+    {id:'p1',name:'李明',number:'7',position:'控球后卫',votes:328,games:5,avg:18.5},
+    {id:'p2',name:'张伟',number:'11',position:'小前锋',votes:256,games:5,avg:15.2},
+    {id:'p3',name:'王强',number:'23',position:'中锋',votes:215,games:5,avg:12.8},
+    {id:'p4',name:'赵磊',number:'3',position:'得分后卫',votes:182,games:5,avg:14.1},
+    {id:'p5',name:'刘洋',number:'9',position:'大前锋',votes:168,games:4,avg:10.5},
+    {id:'p6',name:'陈浩',number:'1',position:'控球后卫',votes:145,games:4,avg:8.2},
+    {id:'p7',name:'周杰',number:'24',position:'小前锋',votes:132,games:4,avg:9.6},
+    {id:'p8',name:'吴昊',number:'33',position:'中锋',votes:118,games:3,avg:7.3},
+    {id:'p9',name:'孙涛',number:'8',position:'得分后卫',votes:105,games:3,avg:6.8},
+    {id:'p10',name:'郑华',number:'15',position:'大前锋',votes:92,games:3,avg:5.4},
+    {id:'p11',name:'马超',number:'6',position:'控球后卫',votes:78,games:2,avg:4.2},
+    {id:'p12',name:'朱军',number:'21',position:'小前锋',votes:65,games:2,avg:3.8}
+  ]},
+  { id:'bb-rd2', center:'研发中心', name:'算法先锋', slogan:'用算法征服球场！', logo:'🔢', jersey:'#2563EB', members:[
+    {id:'p13',name:'林峰',number:'10',position:'控球后卫',votes:198,games:4,avg:11.2},
+    {id:'p14',name:'何伟',number:'22',position:'小前锋',votes:176,games:4,avg:9.8},
+    {id:'p15',name:'罗明',number:'44',position:'中锋',votes:154,games:4,avg:8.5},
+    {id:'p16',name:'高翔',number:'5',position:'得分后卫',votes:138,games:4,avg:7.6},
+    {id:'p17',name:'谢军',number:'17',position:'大前锋',votes:122,games:3,avg:6.4},
+    {id:'p18',name:'黄磊',number:'2',position:'控球后卫',votes:108,games:3,avg:5.8},
+    {id:'p19',name:'杨帆',number:'30',position:'小前锋',votes:95,games:3,avg:5.2},
+    {id:'p20',name:'王芳',number:'12',position:'中锋',votes:82,games:3,avg:4.6},
+    {id:'p21',name:'陈晨',number:'4',position:'得分后卫',votes:71,games:2,avg:3.9},
+    {id:'p22',name:'周敏',number:'18',position:'大前锋',votes:58,games:2,avg:3.2},
+    {id:'p23',name:'李强',number:'25',position:'控球后卫',votes:45,games:2,avg:2.8},
+    {id:'p24',name:'张磊',number:'14',position:'小前锋',votes:38,games:1,avg:2.1}
+  ]},
+  { id:'bb-rd3', center:'研发中心', name:'数据飞人', slogan:'数据驱动，精准得分！', logo:'📊', jersey:'#1D4ED8', members:[
+    {id:'p25',name:'刘强',number:'13',position:'控球后卫',votes:142,games:3,avg:8.6},
+    {id:'p26',name:'赵敏',number:'20',position:'小前锋',votes:128,games:3,avg:7.4},
+    {id:'p27',name:'钱伟',number:'32',position:'中锋',votes:115,games:3,avg:6.8},
+    {id:'p28',name:'孙丽',number:'8',position:'得分后卫',votes:98,games:3,avg:5.9},
+    {id:'p29',name:'周涛',number:'16',position:'大前锋',votes:85,games:2,avg:5.1},
+    {id:'p30',name:'吴刚',number:'9',position:'控球后卫',votes:72,games:2,avg:4.3},
+    {id:'p31',name:'郑华',number:'28',position:'小前锋',votes:61,games:2,avg:3.8},
+    {id:'p32',name:'王磊',number:'6',position:'中锋',votes:54,games:2,avg:3.2},
+    {id:'p33',name:'冯杰',number:'19',position:'得分后卫',votes:42,games:1,avg:2.5},
+    {id:'p34',name:'陈静',number:'11',position:'大前锋',votes:35,games:1,avg:2.1},
+    {id:'p35',name:'杨波',number:'27',position:'控球后卫',votes:28,games:1,avg:1.8},
+    {id:'p36',name:'徐明',number:'34',position:'小前锋',votes:22,games:1,avg:1.4}
+  ]},
+  { id:'bb-mk1', center:'营销服中心', name:'市场先锋', slogan:'卖得了产品，投得进三分！', logo:'🚀', jersey:'#A855F7', members:[
+    {id:'p37',name:'陈晨',number:'8',position:'控球后卫',votes:315,games:5,avg:17.2},
+    {id:'p38',name:'杨帆',number:'15',position:'小前锋',votes:272,games:5,avg:14.8},
+    {id:'p39',name:'黄磊',number:'33',position:'中锋',votes:238,games:5,avg:12.5},
+    {id:'p40',name:'周杰',number:'6',position:'得分后卫',votes:195,games:5,avg:13.1},
+    {id:'p41',name:'吴昊',number:'21',position:'大前锋',votes:178,games:4,avg:9.8},
+    {id:'p42',name:'林娜',number:'2',position:'控球后卫',votes:162,games:4,avg:8.5},
+    {id:'p43',name:'郑凯',number:'18',position:'小前锋',votes:145,games:4,avg:7.9},
+    {id:'p44',name:'王鹏',number:'9',position:'中锋',votes:128,games:4,avg:7.2},
+    {id:'p45',name:'张丽',number:'24',position:'得分后卫',votes:112,games:3,avg:6.4},
+    {id:'p46',name:'刘洋',number:'11',position:'大前锋',votes:98,games:3,avg:5.8},
+    {id:'p47',name:'赵雪',number:'5',position:'控球后卫',votes:85,games:3,avg:4.9},
+    {id:'p48',name:'孙鹏',number:'30',position:'小前锋',votes:72,games:2,avg:4.1}
+  ]},
+  { id:'bb-mk2', center:'营销服中心', name:'品牌战士', slogan:'品牌出圈，球场也出圈！', logo:'🏷️', jersey:'#9333EA', members:[
+    {id:'p49',name:'马超',number:'7',position:'控球后卫',votes:168,games:4,avg:9.5},
+    {id:'p50',name:'朱军',number:'14',position:'小前锋',votes:152,games:4,avg:8.7},
+    {id:'p51',name:'胡斌',number:'26',position:'中锋',votes:138,games:4,avg:7.9},
+    {id:'p52',name:'郭明',number:'3',position:'得分后卫',votes:125,games:3,avg:7.1},
+    {id:'p53',name:'何静',number:'19',position:'大前锋',votes:108,games:3,avg:6.3},
+    {id:'p54',name:'高翔',number:'10',position:'控球后卫',votes:95,games:3,avg:5.6},
+    {id:'p55',name:'谢军',number:'22',position:'小前锋',votes:82,games:3,avg:4.8},
+    {id:'p56',name:'罗明',number:'12',position:'中锋',votes:71,games:2,avg:4.2},
+    {id:'p57',name:'林峰',number:'28',position:'得分后卫',votes:62,games:2,avg:3.6},
+    {id:'p58',name:'何伟',number:'16',position:'大前锋',votes:54,games:2,avg:3.1},
+    {id:'p59',name:'李明',number:'4',position:'控球后卫',votes:45,games:2,avg:2.5},
+    {id:'p60',name:'王强',number:'31',position:'小前锋',votes:38,games:1,avg:2.1}
+  ]},
+  { id:'bb-mk3', center:'营销服中心', name:'渠道闪电', slogan:'渠道通天下，闪电破防线！', logo:'⚡', jersey:'#7E22CE', members:[
+    {id:'p61',name:'张华',number:'1',position:'控球后卫',votes:135,games:3,avg:7.8},
+    {id:'p62',name:'李敏',number:'20',position:'小前锋',votes:122,games:3,avg:7.1},
+    {id:'p63',name:'王磊',number:'35',position:'中锋',votes:108,games:3,avg:6.4},
+    {id:'p64',name:'赵强',number:'7',position:'得分后卫',votes:95,games:3,avg:5.8},
+    {id:'p65',name:'孙丽',number:'13',position:'大前锋',votes:82,games:2,avg:5.1},
+    {id:'p66',name:'周涛',number:'25',position:'控球后卫',votes:71,games:2,avg:4.3},
+    {id:'p67',name:'吴刚',number:'17',position:'小前锋',votes:62,games:2,avg:3.8},
+    {id:'p68',name:'郑华',number:'9',position:'中锋',votes:54,games:2,avg:3.2},
+    {id:'p69',name:'冯杰',number:'29',position:'得分后卫',votes:45,games:1,avg:2.6},
+    {id:'p70',name:'陈静',number:'11',position:'大前锋',votes:38,games:1,avg:2.2},
+    {id:'p71',name:'杨波',number:'23',position:'控球后卫',votes:32,games:1,avg:1.9},
+    {id:'p72',name:'徐明',number:'6',position:'小前锋',votes:25,games:1,avg:1.5}
+  ]},
+  { id:'bb-cg', center:'采购+供应链', name:'物流飞人', slogan:'供应链不断，得分不停歇！', logo:'📦', jersey:'#F97316', members:[
+    {id:'p73',name:'郑华',number:'5',position:'控球后卫',votes:282,games:5,avg:15.8},
+    {id:'p74',name:'孙涛',number:'18',position:'小前锋',votes:248,games:5,avg:13.6},
+    {id:'p75',name:'马超',number:'24',position:'中锋',votes:216,games:5,avg:11.9},
+    {id:'p76',name:'朱军',number:'2',position:'得分后卫',votes:183,games:5,avg:12.4},
+    {id:'p77',name:'胡斌',number:'13',position:'大前锋',votes:165,games:4,avg:9.2},
+    {id:'p78',name:'郭明',number:'8',position:'控球后卫',votes:148,games:4,avg:8.1},
+    {id:'p79',name:'何静',number:'31',position:'小前锋',votes:132,games:4,avg:7.5},
+    {id:'p80',name:'高翔',number:'15',position:'中锋',votes:118,games:4,avg:6.8},
+    {id:'p81',name:'谢军',number:'7',position:'得分后卫',votes:105,games:3,avg:6.1},
+    {id:'p82',name:'罗明',number:'22',position:'大前锋',votes:92,games:3,avg:5.4},
+    {id:'p83',name:'林峰',number:'10',position:'控球后卫',votes:78,games:3,avg:4.6},
+    {id:'p84',name:'何伟',number:'27',position:'小前锋',votes:65,games:2,avg:3.8}
+  ]},
+  { id:'bb-fn', center:'职能综合', name:'行政战神', slogan:'行政无小事，球场无弱旅！', logo:'🛡️', jersey:'#22C55E', members:[
+    {id:'p85',name:'林峰',number:'10',position:'控球后卫',votes:265,games:5,avg:14.5},
+    {id:'p86',name:'何伟',number:'22',position:'小前锋',votes:232,games:5,avg:12.8},
+    {id:'p87',name:'罗明',number:'44',position:'中锋',votes:200,games:5,avg:11.2},
+    {id:'p88',name:'高翔',number:'1',position:'得分后卫',votes:172,games:5,avg:11.5},
+    {id:'p89',name:'谢军',number:'17',position:'大前锋',votes:155,games:4,avg:8.9},
+    {id:'p90',name:'李明',number:'6',position:'控球后卫',votes:138,games:4,avg:7.6},
+    {id:'p91',name:'张伟',number:'33',position:'小前锋',votes:122,games:4,avg:6.8},
+    {id:'p92',name:'王强',number:'12',position:'中锋',votes:108,games:4,avg:6.1},
+    {id:'p93',name:'赵磊',number:'9',position:'得分后卫',votes:95,games:3,avg:5.4},
+    {id:'p94',name:'刘洋',number:'21',position:'大前锋',votes:82,games:3,avg:4.8},
+    {id:'p95',name:'陈晨',number:'4',position:'控球后卫',votes:68,games:3,avg:3.9},
+    {id:'p96',name:'杨帆',number:'28',position:'小前锋',votes:55,games:2,avg:3.2}
+  ]}
+];
+
+// 羽毛球队伍（约20支，每中心5支简化展示）
+const bmTeams = [
+  { id:'bm-rd1', center:'研发中心', name:'代码羽神A队', slogan:'代码写得好，羽毛球也打得妙！', logo:'🏸', jersey:'#3B82F6', members:[
+    {id:'bp1',name:'李明',number:'A1',position:'男单',votes:298,games:4,avg:21.5},
+    {id:'bp2',name:'张伟',number:'A2',position:'男双',votes:267,games:4,avg:19.8},
+    {id:'bp3',name:'王芳',number:'B1',position:'女单',votes:312,games:4,avg:22.1},
+    {id:'bp4',name:'赵磊',number:'B2',position:'女双',votes:236,games:3,avg:18.2},
+    {id:'bp5',name:'刘洋',number:'C1',position:'混双',votes:283,games:4,avg:20.5},
+    {id:'bp6',name:'陈浩',number:'A3',position:'男单',votes:198,games:3,avg:16.8},
+    {id:'bp7',name:'周杰',number:'B3',position:'女单',votes:175,games:3,avg:15.2}
+  ]},
+  { id:'bm-rd2', center:'研发中心', name:'代码羽神B队', slogan:'BUG-free，扣杀free！', logo:'🎯', jersey:'#2563EB', members:[
+    {id:'bp8',name:'林峰',number:'A4',position:'男单',votes:185,games:3,avg:17.2},
+    {id:'bp9',name:'何伟',number:'A5',position:'男双',votes:168,games:3,avg:15.8},
+    {id:'bp10',name:'罗明',number:'B4',position:'女单',votes:192,games:3,avg:18.5},
+    {id:'bp11',name:'高翔',number:'B5',position:'女双',votes:155,games:3,avg:14.6},
+    {id:'bp12',name:'谢军',number:'C2',position:'混双',votes:172,games:3,avg:16.1},
+    {id:'bp13',name:'黄磊',number:'A6',position:'男单',votes:148,games:2,avg:13.2},
+    {id:'bp14',name:'杨帆',number:'B6',position:'女单',votes:135,games:2,avg:12.8}
+  ]},
+  { id:'bm-mk1', center:'营销服中心', name:'市场羽王A队', slogan:'谈判桌上赢，球场上也不输！', logo:'👑', jersey:'#A855F7', members:[
+    {id:'bp15',name:'陈晨',number:'A7',position:'男单',votes:305,games:4,avg:21.8},
+    {id:'bp16',name:'杨帆',number:'A8',position:'男双',votes:274,games:4,avg:20.1},
+    {id:'bp17',name:'黄磊',number:'B7',position:'女单',votes:288,games:4,avg:21.5},
+    {id:'bp18',name:'周杰',number:'B8',position:'女双',votes:239,games:3,avg:17.8},
+    {id:'bp19',name:'吴昊',number:'C3',position:'混双',votes:255,games:4,avg:19.2},
+    {id:'bp20',name:'林娜',number:'A9',position:'男单',votes:198,games:3,avg:16.5},
+    {id:'bp21',name:'郑凯',number:'B9',position:'女单',votes:182,games:3,avg:15.9}
+  ]},
+  { id:'bm-mk2', center:'营销服中心', name:'市场羽王B队', slogan:'营销无边界，羽球无上限！', logo:'🌟', jersey:'#9333EA', members:[
+    {id:'bp22',name:'马超',number:'A10',position:'男单',votes:175,games:3,avg:16.8},
+    {id:'bp23',name:'朱军',number:'A11',position:'男双',votes:162,games:3,avg:15.2},
+    {id:'bp24',name:'胡斌',number:'B10',position:'女单',votes:188,games:3,avg:17.5},
+    {id:'bp25',name:'郭明',number:'B11',position:'女双',votes:148,games:3,avg:14.2},
+    {id:'bp26',name:'何静',number:'C4',position:'混双',votes:165,games:3,avg:15.8},
+    {id:'bp27',name:'高翔',number:'A12',position:'男单',votes:142,games:2,avg:13.5},
+    {id:'bp28',name:'谢军',number:'B12',position:'女单',votes:128,games:2,avg:12.1}
+  ]},
+  { id:'bm-cg', center:'采购+供应链', name:'物流羽将', slogan:'物流通天下，羽球定乾坤！', logo:'🚚', jersey:'#F97316', members:[
+    {id:'bp29',name:'郑华',number:'A13',position:'男单',votes:271,games:4,avg:20.5},
+    {id:'bp30',name:'孙涛',number:'A14',position:'男双',votes:242,games:4,avg:18.9},
+    {id:'bp31',name:'马超',number:'B13',position:'女单',votes:256,games:4,avg:19.8},
+    {id:'bp32',name:'朱军',number:'B14',position:'女双',votes:214,games:3,avg:16.5},
+    {id:'bp33',name:'胡斌',number:'C5',position:'混双',votes:230,games:4,avg:18.2},
+    {id:'bp34',name:'郭明',number:'A15',position:'男单',votes:185,games:3,avg:15.8},
+    {id:'bp35',name:'何静',number:'B15',position:'女单',votes:168,games:3,avg:14.9}
+  ]},
+  { id:'bm-fn', center:'职能综合', name:'行政羽侠', slogan:'行政管得好，羽球打得巧！', logo:'🥷', jersey:'#22C55E', members:[
+    {id:'bp36',name:'林峰',number:'A16',position:'男单',votes:259,games:4,avg:19.8},
+    {id:'bp37',name:'何伟',number:'A17',position:'男双',votes:228,games:4,avg:18.2},
+    {id:'bp38',name:'罗明',number:'B16',position:'女单',votes:274,games:4,avg:20.5},
+    {id:'bp39',name:'高翔',number:'B17',position:'女双',votes:212,games:3,avg:16.8},
+    {id:'bp40',name:'谢军',number:'C6',position:'混双',votes:227,games:4,avg:18.5},
+    {id:'bp41',name:'李明',number:'A18',position:'男单',votes:195,games:3,avg:16.1},
+    {id:'bp42',name:'张伟',number:'B18',position:'女单',votes:178,games:3,avg:15.2}
+  ]}
+];
+
+// 篮球赛程
+const bbSchedule = [
+  { id:'bb-s1', stage:'group', stageLabel:'小组赛', date:'9月5日', time:'18:00', court:'深圳总部·篮球馆A', home:'bb-rd1', away:'bb-fn', homeScore:78, awayScore:65, status:'finished', players:'李明/张伟 vs 林峰/何伟' },
+  { id:'bb-s2', stage:'group', stageLabel:'小组赛', date:'9月5日', time:'19:30', court:'深圳总部·篮球馆B', home:'bb-mk1', away:'bb-cg', homeScore:72, awayScore:70, status:'finished', players:'陈晨/杨帆 vs 郑华/孙涛' },
+  { id:'bb-s3', stage:'group', stageLabel:'小组赛', date:'9月8日', time:'18:00', court:'深圳总部·篮球馆A', home:'bb-rd2', away:'bb-mk2', homeScore:68, awayScore:71, status:'finished', players:'林峰/何伟 vs 马超/朱军' },
+  { id:'bb-s4', stage:'group', stageLabel:'小组赛', date:'9月8日', time:'19:30', court:'深圳总部·篮球馆B', home:'bb-rd3', away:'bb-mk3', homeScore:75, awayScore:62, status:'finished', players:'刘强/赵敏 vs 张华/李敏' },
+  { id:'bb-s5', stage:'group', stageLabel:'小组赛', date:'9月12日', time:'18:00', court:'深圳总部·篮球馆A', home:'bb-rd1', away:'bb-mk1', homeScore:0, awayScore:0, status:'upcoming', players:'待定' },
+  { id:'bb-s6', stage:'group', stageLabel:'小组赛', date:'9月12日', time:'19:30', court:'深圳总部·篮球馆B', home:'bb-rd2', away:'bb-cg', homeScore:0, awayScore:0, status:'upcoming', players:'待定' },
+  { id:'bb-s7', stage:'quarter', stageLabel:'1/4决赛', date:'9月15日', time:'18:00', court:'深圳总部·篮球馆A', home:'bb-rd1', away:'bb-mk2', homeScore:0, awayScore:0, status:'upcoming', players:'待定' },
+  { id:'bb-s8', stage:'quarter', stageLabel:'1/4决赛', date:'9月15日', time:'19:30', court:'深圳总部·篮球馆B', home:'bb-mk1', away:'bb-rd3', homeScore:0, awayScore:0, status:'upcoming', players:'待定' },
+  { id:'bb-s9', stage:'semi', stageLabel:'半决赛', date:'9月20日', time:'19:00', court:'深圳总部·篮球馆A', home:'bb-rd1', away:'bb-cg', homeScore:0, awayScore:0, status:'upcoming', players:'待定' },
+  { id:'bb-s10', stage:'semi', stageLabel:'半决赛', date:'9月20日', time:'20:30', court:'深圳总部·篮球馆A', home:'bb-mk1', away:'bb-fn', homeScore:0, awayScore:0, status:'upcoming', players:'待定' },
+  { id:'bb-s11', stage:'final', stageLabel:'总决赛', date:'9月28日', time:'19:00', court:'深圳总部·篮球馆A', home:'待定', away:'待定', homeScore:0, awayScore:0, status:'upcoming', players:'待定' }
+];
+
+// 羽毛球赛程
+const bmSchedule = [
+  { id:'bm-s1', stage:'group', stageLabel:'小组赛', date:'9月6日', time:'18:00', court:'深圳总部·羽毛球馆1', home:'bm-rd1', away:'bm-fn', homeScore:'2:1', awayScore:'', status:'finished', players:'李明/王芳 vs 林峰/罗明' },
+  { id:'bm-s2', stage:'group', stageLabel:'小组赛', date:'9月6日', time:'19:00', court:'深圳总部·羽毛球馆2', home:'bm-mk1', away:'bm-cg', homeScore:'2:0', awayScore:'', status:'finished', players:'陈晨/黄磊 vs 郑华/马超' },
+  { id:'bm-s3', stage:'group', stageLabel:'小组赛', date:'9月9日', time:'18:00', court:'深圳总部·羽毛球馆1', home:'bm-rd2', away:'bm-mk2', homeScore:'1:2', awayScore:'', status:'finished', players:'林峰/罗明 vs 马超/胡斌' },
+  { id:'bm-s4', stage:'quarter', stageLabel:'淘汰赛', date:'9月13日', time:'18:00', court:'深圳总部·羽毛球馆1', home:'bm-rd1', away:'bm-mk2', homeScore:'', awayScore:'', status:'upcoming', players:'待定' },
+  { id:'bm-s5', stage:'quarter', stageLabel:'淘汰赛', date:'9月13日', time:'19:00', court:'深圳总部·羽毛球馆2', home:'bm-mk1', away:'bm-fn', homeScore:'', awayScore:'', status:'upcoming', players:'待定' },
+  { id:'bm-s6', stage:'semi', stageLabel:'半决赛', date:'9月18日', time:'18:00', court:'深圳总部·羽毛球馆1', home:'待定', away:'待定', homeScore:'', awayScore:'', status:'upcoming', players:'待定' },
+  { id:'bm-s7', stage:'final', stageLabel:'总决赛', date:'9月25日', time:'19:00', court:'深圳总部·羽毛球馆1', home:'待定', away:'待定', homeScore:'', awayScore:'', status:'upcoming', players:'待定' }
+];
+
+// 啦啦队数据
+const cheerTeams = {
+  '研发中心': { name:'代码甜心', slogan:'代码写得好，舞蹈也跳得妙！', score:3250, onlineVotes:580, offlineCount:156 },
+  '营销服中心': { name:'市场玫瑰', slogan:'玫瑰带刺，美丽又犀利！', score:3680, onlineVotes:620, offlineCount:198 },
+  '采购+供应链': { name:'物流精灵', slogan:'物流精灵，活力满分！', score:2920, onlineVotes:340, offlineCount:112 },
+  '职能综合': { name:'行政女神', slogan:'行政女神，魅力无限！', score:3190, onlineVotes:380, offlineCount:134 }
+};
+
+// 啦啦队线下赛事场次
+const cheerEvents = [
+  { id:'ce1', name:'篮球小组赛A场', date:'9月5日', time:'18:00', location:'深圳总部·篮球馆A' },
+  { id:'ce2', name:'篮球小组赛B场', date:'9月5日', time:'19:30', location:'深圳总部·篮球馆B' },
+  { id:'ce3', name:'篮球小组赛C场', date:'9月8日', time:'18:00', location:'深圳总部·篮球馆A' },
+  { id:'ce4', name:'羽毛球小组赛A场', date:'9月6日', time:'18:00', location:'深圳总部·羽毛球馆1' },
+  { id:'ce5', name:'羽毛球小组赛B场', date:'9月6日', time:'19:00', location:'深圳总部·羽毛球馆2' },
+  { id:'ce6', name:'篮球半决赛', date:'9月20日', time:'19:00', location:'深圳总部·篮球馆A' },
+  { id:'ce7', name:'篮球总决赛', date:'9月28日', time:'19:00', location:'深圳总部·篮球馆A' }
+];
+
+// 100种运动
+const sports100 = [
+  '跑步','游泳','骑行','瑜伽','健身','篮球','羽毛球','乒乓球','足球','网球','排球','棒球','高尔夫','滑雪','滑冰','滑板','攀岩','潜水','冲浪','跳伞',
+  '拳击','跆拳道','柔道','空手道','摔跤','射箭','射击','马术','赛艇','皮划艇','帆船','帆板','潜水','登山','徒步','露营','钓鱼','台球','保龄球','飞镖',
+  '跳绳','踢毽子','广场舞','太极拳','气功','普拉提','搏击操','动感单车','椭圆机','划船机','TRX','CrossFit','HIIT','Tabata','尊巴','爵士舞','街舞','芭蕾舞','拉丁舞','现代舞',
+  '肚皮舞','弗拉门戈','探戈','华尔兹','恰恰','伦巴','桑巴','牛仔舞','斗牛舞','快步舞','拔河','接力跑','障碍跑','马拉松','铁人三项','定向越野','飞盘','橄榄球','曲棍球','手球',
+  '门球','毽球','板球','垒球','冰球','冰壶','花样滑冰','短道速滑','速度滑冰','冬季两项','现代五项','十项全能','七项全能','竞走','跳高','跳远','三级跳','撑杆跳','铅球','标枪'
+];
+const sportIcons = ['🏃','🏊','🚴','🧘','💪','🏀','🏸','🏓','⚽','🎾','🏐','⚾','⛳','⛷️','⛸️','🛹','🧗','🤿','🏄','🪂','🥊','🥋','🥋','🥋','🤼','🏹','🔫','🏇','🚣','🛶','⛵','🏄','🤿','🧗','🚶','⛺','🎣','🎱','🎳','🎯','🪢','🦶','💃','☯️','🧘','🧘','🥊','🚴','🏃','🚣','🏋️','🏋️','🏃','🏃','💃','💃','🕺','🩰','💃','💃','💃','💃','💃','💃','💃','💃','💃','💃','🤝','🏃','🏃','🏃','🏃','🧭','🥏','🏈','🏑','🤾','🥅','🏸','🏏','🥎','🏒','🥌','⛸️','⛸️','⛸️','⛷️','🏃','🏃','🏃','🏃','🏃','🏃','🏃','🏃','🏃','🏃'];
+
+// 打卡记录 { index: [{name, center, date}, ...] }
+let checkinRecords = {};
+let myCheckins = new Set();
+
+// 积分数据（按赛事概况）
+const scores = {
+  '研发中心': { basketball:40, badminton:25, cheer:156, checkin:45, total:266 },
+  '营销服中心': { basketball:30, badminton:20, cheer:198, checkin:42, total:290 },
+  '采购+供应链': { basketball:20, badminton:15, cheer:112, checkin:38, total:185 },
+  '职能综合': { basketball:10, badminton:10, cheer:134, checkin:35, total:189 }
+};
+
+// 视频数据
+const bbShortVideos = [
+  { id:'bbv1', icon:'🏀', title:'李明三分绝杀', desc:'代码突击队 vs 行政战神 · 最后3秒', duration:'10s', likes:328 },
+  { id:'bbv2', icon:'🏀', title:'陈晨突破上篮', desc:'市场先锋 vs 物流飞人', duration:'10s', likes:256 },
+  { id:'bbv3', icon:'🏀', title:'王强盖帽集锦', desc:'代码突击队 · 防守高光', duration:'10s', likes:215 },
+  { id:'bbv4', icon:'🏀', title:'团队配合快攻', desc:'四大中心混战 · 精彩配合', duration:'10s', likes:198 }
+];
+const bbFullVideos = [
+  { id:'bbvf1', icon:'🏀', title:'小组赛A：代码突击队 vs 行政战神', desc:'完整回放 · 78:65 · 深圳总部篮球馆A', duration:'45:32', likes:856 },
+  { id:'bbvf2', icon:'🏀', title:'小组赛B：市场先锋 vs 物流飞人', desc:'完整回放 · 72:70 · 深圳总部篮球馆B', duration:'48:15', likes:724 },
+  { id:'bbvf3', icon:'🏀', title:'小组赛C：算法先锋 vs 品牌战士', desc:'完整回放 · 68:71 · 深圳总部篮球馆A', duration:'46:08', likes:682 }
+];
+const bmShortVideos = [
+  { id:'bmv1', icon:'🏸', title:'李明扣杀得分', desc:'男单小组赛 · 决胜局', duration:'10s', likes:285 },
+  { id:'bmv2', icon:'🏸', title:'王芳网前截击', desc:'女单小组赛 · 精彩回合', duration:'10s', likes:242 },
+  { id:'bmv3', icon:'🏸', title:'混双默契配合', desc:'混双淘汰赛 · 神仙球', duration:'10s', likes:218 },
+  { id:'bmv4', icon:'🏸', title:'杨帆反手吊球', desc:'男双小组赛 · 技巧展示', duration:'10s', likes:195 }
+];
+const bmFullVideos = [
+  { id:'bmvf1', icon:'🏸', title:'男单小组赛：李明 vs 陈晨', desc:'完整回放 · 2:1 · 深圳总部羽毛球馆1', duration:'38:25', likes:688 },
+  { id:'bmvf2', icon:'🏸', title:'女单小组赛：马超 vs 罗明', desc:'完整回放 · 1:2 · 深圳总部羽毛球馆2', duration:'42:10', likes:612 }
+];
+
+// 评论数据
+let videoComments = {
+  bbv1: [{user:'Alex',avatar:'A',color:'blue',time:'2小时前',text:'太精彩了！绝杀时刻看得我热血沸腾 🔥'},{user:'Ben',avatar:'B',color:'purple',time:'5小时前',text:'代码突击队冲鸭 💪'}],
+  bbv2: [{user:'Cathy',avatar:'C',color:'orange',time:'1天前',text:'陈晨这记三分太帅了！'}],
+  bmv1: [{user:'David',avatar:'D',color:'green',time:'3小时前',text:'羽毛球打得真好，想学！'}]
+};
+let videoLikes = { bbv1:328, bbv2:256, bbv3:215, bbv4:198, bbvf1:856, bbvf2:724, bbvf3:682, bmv1:285, bmv2:242, bmv3:218, bmv4:195, bmvf1:688, bmvf2:612 };
+let myLikedVideos = new Set();
+let currentVideoId = null;
+
+// 初始化打卡数据
+function initCheckin() {
+  for (let i = 0; i < 100; i++) {
+    checkinRecords[i] = [];
+    const count = Math.floor(Math.random() * 8) + 1;
+    for (let j = 0; j < count; j++) {
+      const c = centers[Math.floor(Math.random() * centers.length)];
+      const names = ['李明','张伟','王芳','赵磊','刘洋','陈晨','杨帆','黄磊','郑华','孙涛','林峰','何伟'];
+      checkinRecords[i].push({
+        name: names[Math.floor(Math.random() * names.length)],
+        center: c,
+        date: `9月${Math.floor(Math.random() * 20 + 1)}日`
+      });
+    }
+  }
+  for (let i = 0; i < 15; i++) myCheckins.add(Math.floor(Math.random() * 100));
+}
+
+// ==================== 登录系统 ====================
+function login(center) {
+  currentUser = '用户' + Math.floor(Math.random() * 1000);
+  currentCenter = center;
+  document.getElementById('loginModal').classList.add('hidden');
+  const badge = document.getElementById('userCenterBadge');
+  badge.textContent = center;
+  badge.className = `rounded-full px-2.5 py-0.5 text-xs font-medium border ${centerColors[center].border} ${centerColors[center].light} ${centerColors[center].text}`;
+  initCheckin();
+  renderAll();
+  startBanner();
+}
+function logout() {
+  currentUser = null;
+  currentCenter = null;
+  document.getElementById('loginModal').classList.remove('hidden');
+  document.getElementById('userCenterBadge').textContent = '未登录';
+  document.getElementById('userCenterBadge').className = 'rounded-full bg-white/5 px-2.5 py-0.5 text-xs text-white/60 border border-white/10';
+}
+
+// ==================== 导航 ====================
+function navTo(page) {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(el => {
+    el.classList.remove('bg-white/10', 'text-white');
+    el.classList.add('text-white/50');
+  });
+  const navBtn = document.getElementById('nav-' + page);
+  if (navBtn) { navBtn.classList.add('bg-white/10', 'text-white'); navBtn.classList.remove('text-white/50'); }
+  if (page === 'cheer') renderCheer();
+  if (page === 'checkin') renderCheckin();
+  if (page === 'leaderboard') renderLeaderboard('total');
+}
+
+function setBanner(index) {
+  bannerIndex = index;
+  const slides = document.getElementById('bannerSlides');
+  if (slides) slides.style.transform = `translateX(-${index * 100}%)`;
+  document.querySelectorAll('.banner-dot').forEach((dot, i) => {
+    if (i === index) { dot.style.width = '28px'; dot.classList.remove('bg-white/30'); dot.classList.add('bg-white'); }
+    else { dot.style.width = '8px'; dot.classList.remove('bg-white'); dot.classList.add('bg-white/30'); }
+  });
+}
+function startBanner() {
+  setInterval(() => { bannerIndex = (bannerIndex + 1) % 3; setBanner(bannerIndex); }, 5000);
+}
+
+// ==================== 首页渲染 ====================
+function renderHome() {
+  const sorted = Object.entries(scores).sort((a, b) => b[1].total - a[1].total);
+  document.getElementById('homeLeaderboard').innerHTML = sorted.map(([center, s], i) => {
+    const c = centerColors[center];
+    return `
+      <div class="glass rounded-xl border ${c.border} p-5 hover:bg-white/[0.04] transition cursor-pointer" onclick="navTo('leaderboard')">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full ${i === 0 ? 'bg-yellow-500/20 text-yellow-400' : i === 1 ? 'bg-gray-400/20 text-gray-300' : i === 2 ? 'bg-orange-700/30 text-orange-400' : 'bg-white/5 text-white/30'} font-bold">${i + 1}</div>
+            <div><div class="font-bold">${center}</div><div class="text-xs text-white/40">${centerIcons[center]}</div></div>
+          </div>
+          <div class="text-right"><div class="text-2xl font-bold ${c.text}">${s.total}</div><div class="text-[10px] text-white/30">总积分</div></div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center text-[10px]">
+          <div class="rounded-lg bg-white/5 py-2"><div class="font-bold text-white/80">${s.basketball}</div><div class="text-white/30 mt-0.5">篮球</div></div>
+          <div class="rounded-lg bg-white/5 py-2"><div class="font-bold text-white/80">${s.badminton}</div><div class="text-white/30 mt-0.5">羽毛球</div></div>
+          <div class="rounded-lg bg-white/5 py-2"><div class="font-bold text-white/80">${s.cheer}</div><div class="text-white/30 mt-0.5">啦啦队</div></div>
+          <div class="rounded-lg bg-white/5 py-2"><div class="font-bold text-white/80">${s.checkin}</div><div class="text-white/30 mt-0.5">打卡</div></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const schedules = [
+    { date:'9月5日', time:'18:00', event:'篮球小组赛A', teams:'代码突击队 vs 行政战神', score:'78:65', stage:'小组赛', stageColor:'bg-blue-500/20 text-blue-400 border-blue-500/30' },
+    { date:'9月5日', time:'19:30', event:'篮球小组赛B', teams:'市场先锋 vs 物流飞人', score:'72:70', stage:'小组赛', stageColor:'bg-blue-500/20 text-blue-400 border-blue-500/30' },
+    { date:'9月6日', time:'18:00', event:'羽毛球小组赛A', teams:'代码羽神A队 vs 行政羽侠', score:'2:1', stage:'小组赛', stageColor:'bg-purple-500/20 text-purple-400 border-purple-500/30' },
+    { date:'9月20日', time:'19:00', event:'篮球半决赛', teams:'待定', score:'待定', stage:'半决赛', stageColor:'bg-purple-500/20 text-purple-400 border-purple-500/30' },
+    { date:'9月28日', time:'19:00', event:'篮球总决赛', teams:'待定', score:'待定', stage:'决赛', stageColor:'bg-red-500/20 text-red-400 border-red-500/30' }
+  ];
+  document.getElementById('homeSchedule').innerHTML = schedules.map(s => `
+    <div class="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.02] p-4 hover:bg-white/[0.04] transition">
+      <div class="text-center min-w-[70px]"><div class="text-xs font-bold">${s.date}</div><div class="text-[10px] text-white/40 mt-0.5">${s.time}</div></div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="rounded-full px-2 py-0.5 text-[10px] font-medium border ${s.stageColor}">${s.stage}</span>
+          <span class="text-sm font-semibold truncate">${s.event}</span>
+        </div>
+        <div class="text-xs text-white/50 truncate">${s.teams}</div>
+      </div>
+      <div class="text-right min-w-[60px]"><div class="text-sm font-bold ${s.score === '待定' ? 'text-white/30' : ''}">${s.score}</div></div>
+    </div>
+  `).join('');
+}
+
+// ==================== 篮球页面 ====================
+function showBasketballTab(tab) {
+  document.querySelectorAll('.bb-content').forEach(el => el.classList.add('hidden'));
+  const content = document.getElementById('bb-content-' + tab);
+  if (content) content.classList.remove('hidden');
+  document.querySelectorAll('[id^="bb-tab-"]').forEach(el => {
+    el.classList.remove('bg-white/10', 'text-white');
+    el.classList.add('text-white/50');
+  });
+  const activeTab = document.getElementById('bb-tab-' + tab);
+  if (activeTab) { activeTab.classList.add('bg-white/10', 'text-white'); activeTab.classList.remove('text-white/50'); }
+  if (tab === 'teams') renderBasketballTeams();
+  if (tab === 'schedule') renderBasketballSchedule('all');
+  if (tab === 'review') renderBasketballReview();
+  if (tab === 'vote') { showBbVoteTab('team'); }
+}
+
+function showBbVoteTab(tab) {
+  document.querySelectorAll('.bb-vote-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById('bb-vote-' + tab).classList.remove('hidden');
+  document.querySelectorAll('[id^="bb-vote-tab-"]').forEach(el => {
+    el.classList.remove('bg-white/10', 'text-white');
+    el.classList.add('text-white/50');
+  });
+  document.getElementById('bb-vote-tab-' + tab).classList.add('bg-white/10', 'text-white');
+  document.getElementById('bb-vote-tab-' + tab).classList.remove('text-white/50');
+  if (tab === 'team') renderBbTeamVote();
+  if (tab === 'player') renderBbPlayerVote();
+}
+
+// 球队信息（点击展开球员）
+function renderBasketballTeams() {
+  document.getElementById('basketballTeams').innerHTML = bbTeams.map(team => {
+    const c = centerColors[team.center];
+    return `
+      <div class="glass rounded-2xl border ${c.border} overflow-hidden team-card" onclick="showTeamDetail('${team.id}', 'basketball')">
+        <div class="p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${c.gradient} text-3xl shadow-lg">${team.logo}</div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-bold text-lg truncate">${team.name}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="rounded-full ${c.light} px-2 py-0.5 text-[10px] font-bold ${c.text} border ${c.border}">${team.center}</span>
+                <span class="text-[10px] text-white/30">${team.members.length}人</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-sm text-white/40 italic mb-4">"${team.slogan}"</p>
+          <div class="flex gap-3">
+            <div class="flex-1 rounded-xl border border-white/5 bg-white/[0.02] p-3 flex items-center justify-center min-h-[100px] relative overflow-hidden">
+              <div class="text-center relative z-10"><div class="text-4xl mb-1">${team.logo}</div><div class="text-[10px] text-white/30">球队合照</div></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0B0F1F]/60 to-transparent"></div>
+            </div>
+            <div class="w-24 rounded-xl border border-white/5 bg-white/[0.02] p-2 flex flex-col items-center justify-center">
+              <div class="text-[10px] text-white/30 mb-1">主场球衣</div>
+              <svg width="50" height="58" viewBox="0 0 60 70" fill="none">
+                <path d="M15 5 L5 15 L5 30 L12 28 L12 65 L48 65 L48 28 L55 30 L55 15 L45 5 Q30 12 15 5Z" fill="${team.jersey}" opacity="0.8"/>
+                <text x="30" y="42" text-anchor="middle" fill="white" font-size="16" font-weight="bold">${team.members[0].number}</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="px-5 pb-4">
+          <div class="text-xs text-white/30 text-center">点击查看球员详情 →</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showTeamDetail(teamId, sport) {
+  const team = sport === 'basketball' ? bbTeams.find(t => t.id === teamId) : bmTeams.find(t => t.id === teamId);
+  if (!team) return;
+  const c = centerColors[team.center];
+  document.getElementById('teamDetailTitle').textContent = team.name + ' - 球员名单';
+  document.getElementById('teamDetailContent').innerHTML = `
+    <div class="flex items-center gap-3 mb-6">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${c.gradient} text-2xl shadow-lg">${team.logo}</div>
+      <div>
+        <div class="font-bold">${team.name}</div>
+        <div class="text-xs text-white/40">${team.center} · ${team.members.length}人 · ${team.slogan}</div>
+      </div>
+    </div>
+    <div class="space-y-2">
+      ${team.members.map(m => `
+        <div class="flex items-center gap-3 rounded-xl bg-white/[0.02] p-3 border border-white/5">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full ${c.bg} text-sm font-bold shadow-lg">${m.number}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-medium text-sm">${m.name}</div>
+            <div class="text-[10px] text-white/40">${m.position}</div>
+          </div>
+          <div class="text-right text-xs">
+            <div class="text-white/30">人气 ${m.votes}</div>
+            <div class="text-white/30">场次 ${m.games} · 场均 ${m.avg}分</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('teamDetailModal').classList.remove('hidden');
+  document.getElementById('teamDetailModal').classList.add('flex');
+}
+function closeTeamDetailModal() {
+  document.getElementById('teamDetailModal').classList.add('hidden');
+  document.getElementById('teamDetailModal').classList.remove('flex');
+}
+
+// 篮球赛程
+let bbScheduleFilter = 'all';
+function filterBbSchedule(filter) {
+  bbScheduleFilter = filter;
+  document.querySelectorAll('.schedule-filter').forEach(el => {
+    el.classList.remove('bg-blue-500/20', 'text-blue-400', 'border-blue-500/30');
+    el.classList.add('bg-white/5', 'text-white/50', 'border-white/10');
+  });
+  event.target.classList.remove('bg-white/5', 'text-white/50', 'border-white/10');
+  event.target.classList.add('bg-blue-500/20', 'text-blue-400', 'border-blue-500/30');
+  renderBasketballSchedule(filter);
+}
+
+function renderBasketballSchedule(filter) {
+  const filtered = filter === 'all' ? bbSchedule : bbSchedule.filter(s => s.stage === filter);
+  document.getElementById('basketballSchedule').innerHTML = filtered.map((s, i) => {
+    const homeTeam = bbTeams.find(t => t.id === s.home);
+    const awayTeam = bbTeams.find(t => t.id === s.away);
+    const homeName = homeTeam ? homeTeam.name : s.home;
+    const awayName = awayTeam ? awayTeam.name : s.away;
+    const homeCenter = homeTeam ? homeTeam.center : '';
+    const awayCenter = awayTeam ? awayTeam.center : '';
+    const stageColors = { group:'bg-blue-500/20 text-blue-400 border-blue-500/30', quarter:'bg-orange-500/20 text-orange-400 border-orange-500/30', semi:'bg-purple-500/20 text-purple-400 border-purple-500/30', final:'bg-red-500/20 text-red-400 border-red-500/30' };
+    const dotColors = { group:'bg-blue-500 border-blue-400', quarter:'bg-orange-500 border-orange-400', semi:'bg-purple-500 border-purple-400', final:'bg-red-500 border-red-400' };
+    return `
+      <div class="relative pl-8 pb-6 ${i === filtered.length - 1 ? '' : 'border-l-2 border-white/5'} ml-4 last:pb-0">
+        <div class="absolute -left-[9px] top-0 h-4 w-4 rounded-full border-2 ${dotColors[s.stage]}"></div>
+        <div class="glass rounded-xl border border-white/5 p-4 hover:bg-white/[0.04] transition -mt-2">
+          <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${stageColors[s.stage]}">${s.stageLabel}</span>
+              <span class="text-xs text-white/40">${s.date} ${s.time}</span>
+            </div>
+            ${s.status === 'finished' ? '<span class="text-[10px] text-green-400"><i class="fas fa-check-circle mr-1"></i>已结束</span>' : '<span class="text-[10px] text-white/30">未开始</span>'}
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2 flex-1">
+              <span class="font-semibold text-sm ${homeCenter ? centerColors[homeCenter].text : 'text-white/60'}">${homeName}</span>
+              <span class="mx-2 font-bold text-lg ${s.status === 'upcoming' ? 'text-white/20' : ''}">${s.status === 'finished' ? s.homeScore + ':' + s.awayScore : 'VS'}</span>
+              <span class="font-semibold text-sm ${awayCenter ? centerColors[awayCenter].text : 'text-white/60'}">${awayName}</span>
+            </div>
+          </div>
+          <div class="text-[10px] text-white/30 space-y-0.5">
+            <div><i class="fas fa-map-marker-alt mr-1"></i>${s.court}</div>
+            <div><i class="fas fa-users mr-1"></i>出场选手：${s.players}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// 篮球赛事回顾
+function renderBasketballReview() {
+  document.getElementById('bbShortVideos').innerHTML = bbShortVideos.map(v => `
+    <div class="group relative aspect-[3/4] overflow-hidden rounded-xl bg-white/5 cursor-pointer video-card border border-white/5 hover:border-white/10 transition" onclick="openVideoModal('${v.id}', '${v.icon}', '${v.title}', '${v.desc}')">
+      <div class="absolute inset-0 flex items-center justify-center text-5xl">${v.icon}</div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-3">
+        <p class="text-xs font-semibold truncate">${v.title}</p>
+        <p class="text-[10px] text-white/50 truncate">${v.desc}</p>
+      </div>
+      <div class="absolute top-2 right-2 bg-black/50 rounded-full px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm">${v.duration}</div>
+      <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm"><i class="fas fa-play text-white text-sm ml-0.5"></i></div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('bbFullVideos').innerHTML = bbFullVideos.map(v => `
+    <div class="glass rounded-xl p-4 flex gap-4 cursor-pointer hover:bg-white/[0.04] transition border border-white/5 hover:border-white/10" onclick="openVideoModal('${v.id}', '${v.icon}', '${v.title}', '${v.desc}')">
+      <div class="w-32 h-20 rounded-lg bg-white/5 flex items-center justify-center text-3xl flex-shrink-0 relative overflow-hidden">
+        ${v.icon}
+        <div class="absolute inset-0 flex items-center justify-center"><div class="w-8 h-8 rounded-full bg-black/40 flex items-center justify-center"><i class="fas fa-play text-white text-xs ml-0.5"></i></div></div>
+        <div class="absolute bottom-1 right-1 bg-black/60 rounded px-1.5 py-0.5 text-[9px]">${v.duration}</div>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h4 class="font-semibold text-sm mb-1 truncate">${v.title}</h4>
+        <p class="text-xs text-white/40 mb-2">${v.desc}</p>
+        <div class="flex items-center gap-3 text-[10px] text-white/30">
+          <span><i class="fas fa-heart mr-1"></i>${v.likes}</span>
+          <span><i class="fas fa-comment mr-1"></i>${(videoComments[v.id] || []).length}</span>
+          <span><i class="fas fa-eye mr-1"></i>${Math.floor(Math.random()*500+200)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 篮球球队投票
+function renderBbTeamVote() {
+  const sorted = [...bbTeams].sort((a, b) => {
+    const aVotes = a.members.reduce((s, m) => s + m.votes, 0);
+    const bVotes = b.members.reduce((s, m) => s + m.votes, 0);
+    return bVotes - aVotes;
+  });
+  document.getElementById('bbTeamVote').innerHTML = sorted.map((team, i) => {
+    const c = centerColors[team.center];
+    const totalVotes = team.members.reduce((s, m) => s + m.votes, 0);
+    const isVoted = myVotes.basketball.teamId === team.id;
+    return `
+      <div class="glass rounded-xl border ${isVoted ? c.border : 'border-white/5'} p-5 text-center hover:bg-white/[0.04] transition ${isVoted ? 'ring-1 ' + c.border.replace('border-', 'ring-').replace('/30', '/20') : ''}">
+        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${c.gradient} text-3xl mx-auto mb-3 shadow-lg">${team.logo}</div>
+        <h4 class="font-bold mb-0.5">${team.name}</h4>
+        <p class="text-[10px] text-white/40 mb-2">${team.center}</p>
+        <div class="text-2xl font-bold ${c.text} mb-1">${totalVotes}</div>
+        <div class="text-[10px] text-white/30 mb-3">当前票数 · 排名第${i + 1}</div>
+        <button onclick="voteBbTeam('${team.id}')" class="w-full rounded-xl py-2.5 text-sm font-bold transition ${isVoted ? c.bg + ' text-white' : 'bg-white/5 border border-white/10 hover:bg-white/10 ' + c.text}">
+          <i class="fas fa-heart mr-1"></i>${isVoted ? '已投票' : '投票'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+// 篮球球员投票
+function renderBbPlayerVote() {
+  let allPlayers = [];
+  bbTeams.forEach(team => {
+    team.members.forEach(m => allPlayers.push({ ...m, teamId: team.id, teamName: team.name, center: team.center }));
+  });
+  allPlayers.sort((a, b) => b.votes - a.votes);
+  document.getElementById('basketballPlayers').innerHTML = allPlayers.map((p, i) => {
+    const c = centerColors[p.center];
+    const isVoted = myVotes.basketball.playerId === p.id;
+    return `
+      <div class="glass rounded-xl border ${isVoted ? c.border : 'border-white/5'} p-4 hover:bg-white/[0.04] transition ${isVoted ? 'ring-1 ' + c.border.replace('border-', 'ring-').replace('/30', '/20') : ''}">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-full ${c.bg} text-lg font-bold shadow-lg">${p.number}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-sm">${p.name}</div>
+            <div class="text-[10px] text-white/40">${p.teamName} · ${p.position}</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[10px] text-white/30">排名</div>
+            <div class="font-bold ${i < 3 ? 'text-yellow-400' : 'text-white/60'}">#${i + 1}</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs mb-3">
+          <span class="text-white/30">人气 <span class="font-bold ${c.text}">${p.votes}</span></span>
+          <span class="text-white/30">场次 ${p.games} · 场均 ${p.avg}分</span>
+        </div>
+        <button onclick="voteBbPlayer('${p.id}')" class="w-full rounded-xl py-2 text-sm font-bold transition ${isVoted ? c.bg + ' text-white' : 'bg-white/5 border border-white/10 hover:bg-white/10 ' + c.text}">
+          <i class="fas fa-heart mr-1"></i>${isVoted ? '已投票' : '投票'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function voteBbTeam(teamId) {
+  const prevId = myVotes.basketball.teamId;
+  if (prevId) {
+    const prevTeam = bbTeams.find(t => t.id === prevId);
+    if (prevTeam) prevTeam.members.forEach(m => m.votes -= 100);
+  }
+  myVotes.basketball.teamId = teamId;
+  const newTeam = bbTeams.find(t => t.id === teamId);
+  if (newTeam) newTeam.members.forEach(m => m.votes += 100);
+  renderBbTeamVote();
+}
+
+function voteBbPlayer(playerId) {
+  const prevId = myVotes.basketball.playerId;
+  if (prevId) {
+    bbTeams.forEach(t => {
+      const p = t.members.find(m => m.id === prevId);
+      if (p) p.votes--;
+    });
+  }
+  myVotes.basketball.playerId = playerId;
+  bbTeams.forEach(t => {
+    const p = t.members.find(m => m.id === playerId);
+    if (p) p.votes++;
+  });
+  renderBbPlayerVote();
+}
+
+// ==================== 羽毛球页面 ====================
+function showBadmintonTab(tab) {
+  document.querySelectorAll('.bm-content').forEach(el => el.classList.add('hidden'));
+  const content = document.getElementById('bm-content-' + tab);
+  if (content) content.classList.remove('hidden');
+  document.querySelectorAll('[id^="bm-tab-"]').forEach(el => {
+    el.classList.remove('bg-white/10', 'text-white');
+    el.classList.add('text-white/50');
+  });
+  const activeTab = document.getElementById('bm-tab-' + tab);
+  if (activeTab) { activeTab.classList.add('bg-white/10', 'text-white'); activeTab.classList.remove('text-white/50'); }
+  if (tab === 'teams') renderBadmintonTeams();
+  if (tab === 'schedule') renderBadmintonSchedule('all');
+  if (tab === 'review') renderBadmintonReview();
+  if (tab === 'vote') { showBmVoteTab('team'); }
+}
+
+function showBmVoteTab(tab) {
+  document.querySelectorAll('.bm-vote-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById('bm-vote-' + tab).classList.remove('hidden');
+  document.querySelectorAll('[id^="bm-vote-tab-"]').forEach(el => {
+    el.classList.remove('bg-white/10', 'text-white');
+    el.classList.add('text-white/50');
+  });
+  document.getElementById('bm-vote-tab-' + tab).classList.add('bg-white/10', 'text-white');
+  document.getElementById('bm-vote-tab-' + tab).classList.remove('text-white/50');
+  if (tab === 'team') renderBmTeamVote();
+  if (tab === 'player') renderBmPlayerVote();
+}
+
+function renderBadmintonTeams() {
+  document.getElementById('badmintonTeams').innerHTML = bmTeams.map(team => {
+    const c = centerColors[team.center];
+    return `
+      <div class="glass rounded-2xl border ${c.border} overflow-hidden team-card" onclick="showTeamDetail('${team.id}', 'badminton')">
+        <div class="p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${c.gradient} text-3xl shadow-lg">${team.logo}</div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-bold text-lg truncate">${team.name}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="rounded-full ${c.light} px-2 py-0.5 text-[10px] font-bold ${c.text} border ${c.border}">${team.center}</span>
+                <span class="text-[10px] text-white/30">${team.members.length}人</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-sm text-white/40 italic mb-4">"${team.slogan}"</p>
+          <div class="flex gap-3">
+            <div class="flex-1 rounded-xl border border-white/5 bg-white/[0.02] p-3 flex items-center justify-center min-h-[100px] relative overflow-hidden">
+              <div class="text-center relative z-10"><div class="text-4xl mb-1">${team.logo}</div><div class="text-[10px] text-white/30">球队合照</div></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0B0F1F]/60 to-transparent"></div>
+            </div>
+            <div class="w-24 rounded-xl border border-white/5 bg-white/[0.02] p-2 flex flex-col items-center justify-center">
+              <div class="text-[10px] text-white/30 mb-1">队服</div>
+              <svg width="50" height="58" viewBox="0 0 60 70" fill="none">
+                <path d="M15 5 L5 15 L5 30 L12 28 L12 65 L48 65 L48 28 L55 30 L55 15 L45 5 Q30 12 15 5Z" fill="${team.jersey}" opacity="0.8"/>
+                <text x="30" y="42" text-anchor="middle" fill="white" font-size="14" font-weight="bold">${team.members[0].number}</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="px-5 pb-4"><div class="text-xs text-white/30 text-center">点击查看球员详情 →</div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+let bmScheduleFilter = 'all';
+function filterBmSchedule(filter) {
+  bmScheduleFilter = filter;
+  document.querySelectorAll('.bm-schedule-filter').forEach(el => {
+    el.classList.remove('bg-purple-500/20', 'text-purple-400', 'border-purple-500/30');
+    el.classList.add('bg-white/5', 'text-white/50', 'border-white/10');
+  });
+  event.target.classList.remove('bg-white/5', 'text-white/50', 'border-white/10');
+  event.target.classList.add('bg-purple-500/20', 'text-purple-400', 'border-purple-500/30');
+  renderBadmintonSchedule(filter);
+}
+
+function renderBadmintonSchedule(filter) {
+  const filtered = filter === 'all' ? bmSchedule : bmSchedule.filter(s => s.stage === filter);
+  document.getElementById('badmintonSchedule').innerHTML = filtered.map((s, i) => {
+    const homeTeam = bmTeams.find(t => t.id === s.home);
+    const awayTeam = bmTeams.find(t => t.id === s.away);
+    const homeName = homeTeam ? homeTeam.name : s.home;
+    const awayName = awayTeam ? awayTeam.name : s.away;
+    const homeCenter = homeTeam ? homeTeam.center : '';
+    const awayCenter = awayTeam ? awayTeam.center : '';
+    const stageColors = { group:'bg-blue-500/20 text-blue-400 border-blue-500/30', quarter:'bg-orange-500/20 text-orange-400 border-orange-500/30', semi:'bg-purple-500/20 text-purple-400 border-purple-500/30', final:'bg-red-500/20 text-red-400 border-red-500/30' };
+    const dotColors = { group:'bg-blue-500 border-blue-400', quarter:'bg-orange-500 border-orange-400', semi:'bg-purple-500 border-purple-400', final:'bg-red-500 border-red-400' };
+    return `
+      <div class="relative pl-8 pb-6 ${i === filtered.length - 1 ? '' : 'border-l-2 border-white/5'} ml-4 last:pb-0">
+        <div class="absolute -left-[9px] top-0 h-4 w-4 rounded-full border-2 ${dotColors[s.stage]}"></div>
+        <div class="glass rounded-xl border border-white/5 p-4 hover:bg-white/[0.04] transition -mt-2">
+          <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${stageColors[s.stage]}">${s.stageLabel}</span>
+              <span class="text-xs text-white/40">${s.date} ${s.time}</span>
+            </div>
+            ${s.status === 'finished' ? '<span class="text-[10px] text-green-400"><i class="fas fa-check-circle mr-1"></i>已结束</span>' : '<span class="text-[10px] text-white/30">未开始</span>'}
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2 flex-1">
+              <span class="font-semibold text-sm ${homeCenter ? centerColors[homeCenter].text : 'text-white/60'}">${homeName}</span>
+              <span class="mx-2 font-bold text-lg ${s.status === 'upcoming' ? 'text-white/20' : ''}">${s.status === 'finished' ? s.homeScore : 'VS'}</span>
+              <span class="font-semibold text-sm ${awayCenter ? centerColors[awayCenter].text : 'text-white/60'}">${awayName}</span>
+            </div>
+          </div>
+          <div class="text-[10px] text-white/30 space-y-0.5">
+            <div><i class="fas fa-map-marker-alt mr-1"></i>${s.court}</div>
+            <div><i class="fas fa-users mr-1"></i>出场选手：${s.players}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBadmintonReview() {
+  document.getElementById('bmShortVideos').innerHTML = bmShortVideos.map(v => `
+    <div class="group relative aspect-[3/4] overflow-hidden rounded-xl bg-white/5 cursor-pointer video-card border border-white/5 hover:border-white/10 transition" onclick="openVideoModal('${v.id}', '${v.icon}', '${v.title}', '${v.desc}')">
+      <div class="absolute inset-0 flex items-center justify-center text-5xl">${v.icon}</div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-3">
+        <p class="text-xs font-semibold truncate">${v.title}</p>
+        <p class="text-[10px] text-white/50 truncate">${v.desc}</p>
+      </div>
+      <div class="absolute top-2 right-2 bg-black/50 rounded-full px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm">${v.duration}</div>
+      <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm"><i class="fas fa-play text-white text-sm ml-0.5"></i></div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('bmFullVideos').innerHTML = bmFullVideos.map(v => `
+    <div class="glass rounded-xl p-4 flex gap-4 cursor-pointer hover:bg-white/[0.04] transition border border-white/5 hover:border-white/10" onclick="openVideoModal('${v.id}', '${v.icon}', '${v.title}', '${v.desc}')">
+      <div class="w-32 h-20 rounded-lg bg-white/5 flex items-center justify-center text-3xl flex-shrink-0 relative overflow-hidden">
+        ${v.icon}
+        <div class="absolute inset-0 flex items-center justify-center"><div class="w-8 h-8 rounded-full bg-black/40 flex items-center justify-center"><i class="fas fa-play text-white text-xs ml-0.5"></i></div></div>
+        <div class="absolute bottom-1 right-1 bg-black/60 rounded px-1.5 py-0.5 text-[9px]">${v.duration}</div>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h4 class="font-semibold text-sm mb-1 truncate">${v.title}</h4>
+        <p class="text-xs text-white/40 mb-2">${v.desc}</p>
+        <div class="flex items-center gap-3 text-[10px] text-white/30">
+          <span><i class="fas fa-heart mr-1"></i>${v.likes}</span>
+          <span><i class="fas fa-comment mr-1"></i>${(videoComments[v.id] || []).length}</span>
+          <span><i class="fas fa-eye mr-1"></i>${Math.floor(Math.random()*400+150)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderBmTeamVote() {
+  const sorted = [...bmTeams].sort((a, b) => {
+    const aVotes = a.members.reduce((s, m) => s + m.votes, 0);
+    const bVotes = b.members.reduce((s, m) => s + m.votes, 0);
+    return bVotes - aVotes;
+  });
+  document.getElementById('bmTeamVote').innerHTML = sorted.map((team, i) => {
+    const c = centerColors[team.center];
+    const totalVotes = team.members.reduce((s, m) => s + m.votes, 0);
+    const isVoted = myVotes.badminton.teamId === team.id;
+    return `
+      <div class="glass rounded-xl border ${isVoted ? c.border : 'border-white/5'} p-5 text-center hover:bg-white/[0.04] transition ${isVoted ? 'ring-1 ' + c.border.replace('border-', 'ring-').replace('/30', '/20') : ''}">
+        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${c.gradient} text-3xl mx-auto mb-3 shadow-lg">${team.logo}</div>
+        <h4 class="font-bold mb-0.5">${team.name}</h4>
+        <p class="text-[10px] text-white/40 mb-2">${team.center}</p>
+        <div class="text-2xl font-bold ${c.text} mb-1">${totalVotes}</div>
+        <div class="text-[10px] text-white/30 mb-3">当前票数 · 排名第${i + 1}</div>
+        <button onclick="voteBmTeam('${team.id}')" class="w-full rounded-xl py-2.5 text-sm font-bold transition ${isVoted ? c.bg + ' text-white' : 'bg-white/5 border border-white/10 hover:bg-white/10 ' + c.text}">
+          <i class="fas fa-heart mr-1"></i>${isVoted ? '已投票' : '投票'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBmPlayerVote() {
+  let allPlayers = [];
+  bmTeams.forEach(team => {
+    team.members.forEach(m => allPlayers.push({ ...m, teamId: team.id, teamName: team.name, center: team.center }));
+  });
+  allPlayers.sort((a, b) => b.votes - a.votes);
+  document.getElementById('badmintonPlayers').innerHTML = allPlayers.map((p, i) => {
+    const c = centerColors[p.center];
+    const isVoted = myVotes.badminton.playerId === p.id;
+    return `
+      <div class="glass rounded-xl border ${isVoted ? c.border : 'border-white/5'} p-4 hover:bg-white/[0.04] transition ${isVoted ? 'ring-1 ' + c.border.replace('border-', 'ring-').replace('/30', '/20') : ''}">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-full ${c.bg} text-lg font-bold shadow-lg">${p.number}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-sm">${p.name}</div>
+            <div class="text-[10px] text-white/40">${p.teamName} · ${p.position}</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[10px] text-white/30">排名</div>
+            <div class="font-bold ${i < 3 ? 'text-yellow-400' : 'text-white/60'}">#${i + 1}</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs mb-3">
+          <span class="text-white/30">人气 <span class="font-bold ${c.text}">${p.votes}</span></span>
+          <span class="text-white/30">场次 ${p.games} · 场均 ${p.avg}分</span>
+        </div>
+        <button onclick="voteBmPlayer('${p.id}')" class="w-full rounded-xl py-2 text-sm font-bold transition ${isVoted ? c.bg + ' text-white' : 'bg-white/5 border border-white/10 hover:bg-white/10 ' + c.text}">
+          <i class="fas fa-heart mr-1"></i>${isVoted ? '已投票' : '投票'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function voteBmTeam(teamId) {
+  const prevId = myVotes.badminton.teamId;
+  if (prevId) {
+    const prevTeam = bmTeams.find(t => t.id === prevId);
+    if (prevTeam) prevTeam.members.forEach(m => m.votes -= 50);
+  }
+  myVotes.badminton.teamId = teamId;
+  const newTeam = bmTeams.find(t => t.id === teamId);
+  if (newTeam) newTeam.members.forEach(m => m.votes += 50);
+  renderBmTeamVote();
+}
+
+function voteBmPlayer(playerId) {
+  const prevId = myVotes.badminton.playerId;
+  if (prevId) {
+    bmTeams.forEach(t => { const p = t.members.find(m => m.id === prevId); if (p) p.votes--; });
+  }
+  myVotes.badminton.playerId = playerId;
+  bmTeams.forEach(t => { const p = t.members.find(m => m.id === playerId); if (p) p.votes++; });
+  renderBmPlayerVote();
+}
+
+// ==================== 啦啦队 ====================
+function renderCheer() {
+  if (!currentCenter) return;
+  const data = cheerTeams[currentCenter];
+  const c = centerColors[currentCenter];
+  document.getElementById('cheerCenterBadge').textContent = currentCenter;
+  document.getElementById('cheerCenterBadge').className = `rounded-full px-4 py-1.5 text-sm font-bold border ${c.border} ${c.light} ${c.text}`;
+  document.getElementById('cheerOnlineCenter').textContent = data.name;
+  document.getElementById('cheerOnlineScore').textContent = data.score;
+
+  // 线上投票状态
+  const onlineBtn = document.getElementById('cheerOnlineBtn');
+  if (myCheerVotes.online) {
+    onlineBtn.innerHTML = '<i class="fas fa-check mr-2"></i>已点赞';
+    onlineBtn.className = 'w-full rounded-xl bg-white/10 border border-white/10 py-3 font-bold text-white/40 cursor-not-allowed transition';
+    onlineBtn.disabled = true;
+  } else {
+    onlineBtn.innerHTML = '<i class="fas fa-heart mr-2"></i>点赞助威';
+    onlineBtn.className = 'w-full rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 py-3 font-bold hover:opacity-90 transition shadow-lg shadow-pink-500/20';
+    onlineBtn.disabled = false;
+  }
+
+  // 线下打卡列表
+  document.getElementById('cheerOfflineList').innerHTML = cheerEvents.map(evt => {
+    const isChecked = myCheerVotes.offline[evt.id];
+    return `
+      <div class="flex items-center justify-between rounded-xl bg-white/[0.02] p-3 border border-white/5">
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium truncate">${evt.name}</div>
+          <div class="text-[10px] text-white/30">${evt.date} ${evt.time} · ${evt.location}</div>
+        </div>
+        <button onclick="cheerOfflineCheckin('${evt.id}')" class="ml-3 rounded-lg px-3 py-1.5 text-xs font-bold transition ${isChecked ? c.bg + ' text-white' : 'bg-white/5 border border-white/10 hover:bg-white/10 text-white/60'}">
+          ${isChecked ? '<i class="fas fa-check mr-1"></i>已签到' : '扫码签到'}
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  // 线下打卡排行榜
+  const sortedCheer = Object.entries(cheerTeams).sort((a, b) => b[1].offlineCount - a[1].offlineCount);
+  document.getElementById('cheerLeaderboard').innerHTML = sortedCheer.map(([center, d], i) => {
+    const cc = centerColors[center];
+    return `
+      <div class="flex items-center gap-3 rounded-xl bg-white/[0.02] p-3 border border-white/5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-full ${i === 0 ? 'bg-yellow-500/20 text-yellow-400' : i === 1 ? 'bg-gray-400/20 text-gray-300' : i === 2 ? 'bg-orange-700/30 text-orange-400' : 'bg-white/5 text-white/30'} font-bold text-sm">${i + 1}</div>
+        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${cc.gradient} text-sm">${centerIcons[center]}</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-medium text-sm">${d.name}</div>
+          <div class="text-[10px] text-white/30">${center}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-sm font-bold ${cc.text}">${d.offlineCount}</div>
+          <div class="text-[10px] text-white/30">人次</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function cheerVote(type) {
+  if (!currentCenter || type !== 'online') return;
+  if (myCheerVotes.online) { alert('您已经点赞过了！'); return; }
+  myCheerVotes.online = true;
+  cheerTeams[currentCenter].score += 10;
+  cheerTeams[currentCenter].onlineVotes += 1;
+  scores[currentCenter].cheer += 10;
+  scores[currentCenter].total += 10;
+  renderCheer();
+  renderHome();
+}
+
+function cheerOfflineCheckin(evtId) {
+  if (!currentCenter) return;
+  if (myCheerVotes.offline[evtId]) { alert('该场次已签到！'); return; }
+  myCheerVotes.offline[evtId] = true;
+  cheerTeams[currentCenter].score += 5;
+  cheerTeams[currentCenter].offlineCount += 1;
+  scores[currentCenter].cheer += 5;
+  scores[currentCenter].total += 5;
+  renderCheer();
+  renderHome();
+}
+
+// ==================== 运动打卡 ====================
+function renderCheckin() {
+  if (!currentCenter) return;
+  const c = centerColors[currentCenter];
+  document.getElementById('checkinCenterBadge').textContent = currentCenter;
+  document.getElementById('checkinCenterBadge').className = `rounded-full px-4 py-1.5 text-sm font-bold border ${c.border} ${c.light} ${c.text}`;
+  document.getElementById('myCheckinCount').textContent = myCheckins.size;
+
+  const map = document.getElementById('checkinMap');
+  map.innerHTML = '';
+  for (let i = 0; i < 100; i++) {
+    const isMine = myCheckins.has(i);
+    const records = checkinRecords[i] || [];
+    const hasRecords = records.length > 0;
+    const cell = document.createElement('div');
+    cell.className = `map-cell aspect-square rounded flex items-center justify-center text-[8px] cursor-pointer ${
+      isMine ? 'bg-green-500 text-white font-bold shadow-sm' : 
+      hasRecords ? 'bg-white/10 text-white/30' : 
+      'bg-white/[0.02] text-white/10 border border-white/[0.03]'
+    }`;
+    cell.innerHTML = isMine ? '<i class="fas fa-check text-[6px]"></i>' : (i + 1);
+    cell.title = sports100[i];
+    cell.onclick = () => openCheckinDetail(i);
+    map.appendChild(cell);
+  }
+
+  // 中心进度
+  const centerProgress = centers.map(c => {
+    const count = checkinRecords.filter ? 0 : Math.floor(Math.random() * 30) + 10;
+    return { center: c, count: count };
+  });
+  document.getElementById('centerCheckinProgress').innerHTML = centers.map(c => {
+    const count = Math.floor(Math.random() * 40) + 15;
+    const percent = count;
+    const color = centerColors[c];
+    return `
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2"><span class="text-sm font-medium">${c}</span><span class="text-[10px] text-white/30">${centerIcons[c]}</span></div>
+          <span class="text-sm ${color.text} font-bold">${count}/100</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-white/5 overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r ${color.gradient} transition-all" style="width: ${percent}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 打卡达人榜
+  const checkinLeaders = [
+    { name:'李明', center:'研发中心', count:87, avatar:'👨‍💻' },
+    { name:'陈晨', center:'营销服中心', count:82, avatar:'👩‍💼' },
+    { name:'郑华', center:'采购+供应链', count:76, avatar:'🧑‍🏭' },
+    { name:'林峰', center:'职能综合', count:71, avatar:'👩‍⚖️' },
+    { name:'张伟', center:'研发中心', count:68, avatar:'🧑‍💻' }
+  ];
+  document.getElementById('checkinLeaderboard').innerHTML = checkinLeaders.map((p, i) => {
+    const cc = centerColors[p.center];
+    return `
+      <div class="flex items-center gap-3 rounded-xl bg-white/[0.02] p-3 border border-white/5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-full ${i === 0 ? 'bg-yellow-500/20 text-yellow-400' : i === 1 ? 'bg-gray-400/20 text-gray-300' : i === 2 ? 'bg-orange-700/30 text-orange-400' : 'bg-white/5 text-white/30'} font-bold text-sm">${i + 1}</div>
+        <div class="text-xl">${p.avatar}</div>
+        <div class="flex-1 min-w-0"><div class="font-medium text-sm">${p.name}</div><div class="text-[10px] text-white/40">${p.center}</div></div>
+        <div class="text-right"><div class="text-sm font-bold ${cc.text}">${p.count}</div><div class="text-[10px] text-white/30">已打卡</div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openCheckinDetail(index) {
+  const sport = sports100[index];
+  const records = checkinRecords[index] || [];
+  const isMine = myCheckins.has(index);
+  document.getElementById('checkinDetailTitle').innerHTML = `${sportIcons[index]} ${sport} <span class="text-sm text-white/40">#${String(index + 1).padStart(2, '0')}</span>`;
+  document.getElementById('checkinDetailContent').innerHTML = `
+    <div class="mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm text-white/60">累计打卡人次</span>
+        <span class="text-lg font-bold text-orange-400">${records.length}</span>
+      </div>
+      <div class="h-2 w-full rounded-full bg-white/5 overflow-hidden">
+        <div class="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all" style="width: ${Math.min(records.length * 5, 100)}%"></div>
+      </div>
+    </div>
+    <div class="space-y-2 max-h-64 overflow-y-auto">
+      ${records.length === 0 ? '<div class="text-center text-white/30 py-4">暂无打卡记录</div>' : records.map(r => {
+        const cc = centerColors[r.center];
+        return `
+          <div class="flex items-center gap-3 rounded-lg bg-white/[0.02] p-2.5 border border-white/5">
+            <div class="flex h-8 w-8 items-center justify-center rounded-full ${cc.bg} text-xs font-bold">${r.name[0]}</div>
+            <div class="flex-1"><div class="text-sm">${r.name}</div><div class="text-[10px] text-white/30">${r.center}</div></div>
+            <div class="text-[10px] text-white/30">${r.date}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    ${!isMine ? `
+      <div class="mt-4 border-2 border-dashed border-white/10 rounded-xl p-4 text-center cursor-pointer hover:border-white/20 transition">
+        <div class="text-2xl mb-1">📷</div>
+        <div class="text-xs text-white/40">上传照片打卡</div>
+      </div>
+      <button onclick="completeCheckin(${index})" class="mt-3 w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 py-3 font-bold hover:opacity-90 transition">确认打卡</button>
+    ` : '<div class="mt-4 rounded-xl bg-green-500/10 border border-green-500/20 p-3 text-center text-green-400 text-sm font-bold"><i class="fas fa-check mr-2"></i>您已完成打卡</div>'}
+  `;
+  document.getElementById('checkinDetailModal').classList.remove('hidden');
+  document.getElementById('checkinDetailModal').classList.add('flex');
+}
+
+function closeCheckinDetailModal() {
+  document.getElementById('checkinDetailModal').classList.add('hidden');
+  document.getElementById('checkinDetailModal').classList.remove('flex');
+}
+
+function completeCheckin(index) {
+  myCheckins.add(index);
+  if (!checkinRecords[index]) checkinRecords[index] = [];
+  checkinRecords[index].push({ name: currentUser || '我', center: currentCenter, date: new Date().toLocaleDateString() });
+  scores[currentCenter].checkin += 1;
+  scores[currentCenter].total += 1;
+  closeCheckinDetailModal();
+  renderCheckin();
+  renderHome();
+}
+
+// ==================== 积分排行榜 ====================
+function showLeaderboardTab(tab) {
+  document.querySelectorAll('[id^="lb-tab-"]').forEach(el => {
+    el.classList.remove('bg-white/10', 'text-white');
+    el.classList.add('text-white/50');
+  });
+  const activeTab = document.getElementById('lb-tab-' + tab);
+  if (activeTab) { activeTab.classList.add('bg-white/10', 'text-white'); activeTab.classList.remove('text-white/50'); }
+  renderLeaderboard(tab);
+}
+
+function renderLeaderboard(type) {
+  let sorted;
+  if (type === 'total') {
+    sorted = Object.entries(scores).sort((a, b) => b[1].total - a[1].total);
+  } else {
+    sorted = Object.entries(scores).sort((a, b) => b[1][type] - a[1][type]);
+  }
+  const medalColors = ['text-yellow-400', 'text-gray-300', 'text-orange-400'];
+  const medalBgs = ['bg-yellow-500/10 border-yellow-500/20', 'bg-gray-400/10 border-gray-400/20', 'bg-orange-500/10 border-orange-500/20'];
+  document.getElementById('leaderboardContent').innerHTML = sorted.map(([center, s], i) => {
+    const c = centerColors[center];
+    const score = type === 'total' ? s.total : s[type];
+    return `
+      <div class="glass rounded-xl border ${i < 3 ? medalBgs[i] : 'border-white/5'} p-5 hover:bg-white/[0.04] transition">
+        <div class="flex items-center gap-4">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl ${i < 3 ? '' : 'bg-white/5'} text-2xl font-bold ${i < 3 ? medalColors[i] : 'text-white/30'}">${i < 3 ? '<i class="fas fa-crown"></i>' : '#' + (i + 1)}</div>
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${c.gradient} text-xl shadow-lg">${centerIcons[center]}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-lg">${center}</div>
+            <div class="flex items-center gap-3 mt-1 text-[10px] text-white/30">
+              <span>篮球 ${s.basketball}</span><span>羽毛球 ${s.badminton}</span><span>啦啦队 ${s.cheer}</span><span>打卡 ${s.checkin}</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-3xl font-bold ${c.text}">${score}</div>
+            <div class="text-[10px] text-white/30">${type === 'total' ? '总积分' : type === 'basketball' ? '篮球积分' : type === 'badminton' ? '羽毛球积分' : type === 'cheer' ? '啦啦队积分' : '打卡积分'}</div>
+          </div>
+        </div>
+        ${type === 'total' ? `
+          <div class="mt-4 grid grid-cols-4 gap-2">
+            <div class="rounded-lg bg-white/[0.02] p-2 text-center"><div class="text-xs font-bold ${c.text}">${s.basketball}</div><div class="text-[9px] text-white/20">篮球</div></div>
+            <div class="rounded-lg bg-white/[0.02] p-2 text-center"><div class="text-xs font-bold ${c.text}">${s.badminton}</div><div class="text-[9px] text-white/20">羽毛球</div></div>
+            <div class="rounded-lg bg-white/[0.02] p-2 text-center"><div class="text-xs font-bold ${c.text}">${s.cheer}</div><div class="text-[9px] text-white/20">啦啦队</div></div>
+            <div class="rounded-lg bg-white/[0.02] p-2 text-center"><div class="text-xs font-bold ${c.text}">${s.checkin}</div><div class="text-[9px] text-white/20">打卡</div></div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  const totalScores = Object.values(scores).reduce((a, b) => ({ basketball: a.basketball + b.basketball, badminton: a.badminton + b.badminton, cheer: a.cheer + b.cheer, checkin: a.checkin + b.checkin }), { basketball: 0, badminton: 0, cheer: 0, checkin: 0 });
+  const grandTotal = totalScores.basketball + totalScores.badminton + totalScores.cheer + totalScores.checkin;
+  document.getElementById('scoreBreakdown').innerHTML = [
+    { label: '篮球赛事', value: totalScores.basketball, color: 'bg-blue-500', pct: Math.round(totalScores.basketball / grandTotal * 100) },
+    { label: '羽毛球赛事', value: totalScores.badminton, color: 'bg-purple-500', pct: Math.round(totalScores.badminton / grandTotal * 100) },
+    { label: '啦啦队助威', value: totalScores.cheer, color: 'bg-pink-500', pct: Math.round(totalScores.cheer / grandTotal * 100) },
+    { label: '运动打卡', value: totalScores.checkin, color: 'bg-orange-500', pct: Math.round(totalScores.checkin / grandTotal * 100) }
+  ].map(item => `
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-xs text-white/60">${item.label}</span>
+        <span class="text-xs font-bold">${item.value} <span class="text-white/30">(${item.pct}%)</span></span>
+      </div>
+      <div class="h-2 w-full rounded-full bg-white/5 overflow-hidden">
+        <div class="h-full rounded-full ${item.color} transition-all" style="width: ${item.pct}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==================== 视频模态框 ====================
+function openVideoModal(id, icon, title, desc) {
+  currentVideoId = id;
+  document.getElementById('videoModalIcon').textContent = icon;
+  document.getElementById('videoModalTitle').textContent = title;
+  document.getElementById('videoModalDesc').textContent = desc;
+  document.getElementById('videoLikeCount').textContent = videoLikes[id] || 0;
+  document.getElementById('videoCommentCount').textContent = (videoComments[id] || []).length;
+  const likeIcon = document.getElementById('videoLikeIcon');
+  if (myLikedVideos.has(id)) { likeIcon.classList.remove('far'); likeIcon.classList.add('fas', 'text-red-500'); }
+  else { likeIcon.classList.remove('fas', 'text-red-500'); likeIcon.classList.add('far'); }
+  renderVideoComments(id);
+  document.getElementById('videoModal').classList.remove('hidden');
+  document.getElementById('videoModal').classList.add('flex');
+}
+function closeVideoModal() {
+  document.getElementById('videoModal').classList.add('hidden');
+  document.getElementById('videoModal').classList.remove('flex');
+  currentVideoId = null;
+}
+function toggleVideoLike() {
+  if (!currentVideoId) return;
+  if (myLikedVideos.has(currentVideoId)) { myLikedVideos.delete(currentVideoId); videoLikes[currentVideoId]--; }
+  else { myLikedVideos.add(currentVideoId); videoLikes[currentVideoId]++; }
+  openVideoModal(currentVideoId, document.getElementById('videoModalIcon').textContent, document.getElementById('videoModalTitle').textContent, document.getElementById('videoModalDesc').textContent);
+}
+function renderVideoComments(id) {
+  const comments = videoComments[id] || [];
+  document.getElementById('videoComments').innerHTML = comments.map(c => `
+    <div class="flex gap-3">
+      <div class="h-8 w-8 rounded-full bg-${c.color}-500/20 flex items-center justify-center text-xs text-${c.color}-400 flex-shrink-0 font-bold">${c.avatar}</div>
+      <div>
+        <div class="text-xs text-white/30 mb-0.5">${c.user} · ${c.time}</div>
+        <div class="text-sm text-white/80">${c.text}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function addComment() {
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if (!text || !currentVideoId) return;
+  if (!videoComments[currentVideoId]) videoComments[currentVideoId] = [];
+  videoComments[currentVideoId].push({ user: currentUser || '我', avatar: '我', color: 'blue', time: '刚刚', text });
+  input.value = '';
+  renderVideoComments(currentVideoId);
+  document.getElementById('videoCommentCount').textContent = videoComments[currentVideoId].length;
+}
+
+// ==================== 全局渲染 ====================
+function renderAll() {
+  renderHome();
+  renderBasketballTeams();
+  renderBasketballSchedule('all');
+  renderBasketballReview();
+  renderBbTeamVote();
+  renderBbPlayerVote();
+  renderBadmintonTeams();
+  renderBadmintonSchedule('all');
+  renderBadmintonReview();
+  renderBmTeamVote();
+  renderBmPlayerVote();
+}
+
+// 初始化
+renderAll();
+</script>
+</body>
+</html>
